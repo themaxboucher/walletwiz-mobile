@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+dist/
+build/
+*.tsbuildinfo
+.turbo/
+
+# expo
+.expo/
+web-build/
+expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/
+
+# env files (keep .env.example)
+.env
+.env*.local
+
+# signing keys and certificates
+*.p8
+*.p12
+*.key
+*.pem
+*.jks
+*.mobileprovision
+
+# misc
+.DS_Store
+npm-debug.*
+.metro-health-check*

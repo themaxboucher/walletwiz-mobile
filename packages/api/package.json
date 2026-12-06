@@ -1,0 +1,25 @@
+{
+  "name": "@walletwiz/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trpc/server": "catalog:",
+    "@walletwiz/auth": "workspace:*",
+    "@walletwiz/db": "workspace:*",
+    "@walletwiz/validators": "workspace:*",
+    "superjson": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@walletwiz/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

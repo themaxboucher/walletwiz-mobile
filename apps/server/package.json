@@ -1,0 +1,31 @@
+{
+  "name": "@walletwiz/server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- next dev --port 3000",
+    "build": "next build",
+    "start": "dotenv -e ../../.env -- next start --port 3000",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@trpc/server": "catalog:",
+    "@walletwiz/api": "workspace:*",
+    "@walletwiz/auth": "workspace:*",
+    "@walletwiz/db": "workspace:*",
+    "better-auth": "catalog:",
+    "next": "^16.5.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "~19.2.0",
+    "@walletwiz/tsconfig": "workspace:*",
+    "dotenv-cli": "^11.1.0",
+    "typescript": "catalog:"
+  }
+}

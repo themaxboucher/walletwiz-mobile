@@ -1,0 +1,31 @@
+{
+  "name": "walletwiz",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:server": "pnpm --filter @walletwiz/server dev",
+    "dev:mobile": "pnpm --filter @walletwiz/mobile dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @walletwiz/db generate",
+    "db:migrate": "pnpm --filter @walletwiz/db migrate",
+    "db:studio": "pnpm --filter @walletwiz/db studio"
+  },
+  "devDependencies": {
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": true,
+    "trailingComma": "all",
+    "printWidth": 100
+  }
+}

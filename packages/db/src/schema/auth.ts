@@ -2,12 +2,7 @@
 // Column names must stay in sync with the Better Auth config in @walletwiz/auth.
 import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
-const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
-const updatedAt = () =>
-  timestamp('updated_at', { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date());
+import { createdAt, updatedAt } from './columns';
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),

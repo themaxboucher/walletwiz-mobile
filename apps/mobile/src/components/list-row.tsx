@@ -1,0 +1,48 @@
+import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+
+/** One row in a card: something on the left, a label, a value and maybe a chevron. */
+export function ListRow({
+  leading,
+  label,
+  value,
+  onPress,
+}: {
+  leading: ReactNode;
+  label: string;
+  value?: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      role={onPress ? 'button' : undefined}
+      disabled={!onPress}
+      className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:opacity-60"
+      onPress={onPress}
+    >
+      {leading}
+      <Text numberOfLines={1} className="flex-1 font-medium">
+        {label}
+      </Text>
+      {value ? <Text className="text-muted-foreground">{value}</Text> : null}
+      {onPress ? <Icon as={ChevronRight} size={18} className="text-muted-foreground" /> : null}
+    </Pressable>
+  );
+}
+
+export function RowIcon({ icon }: { icon: LucideIcon }) {
+  return (
+    <View className="size-7 items-center justify-center rounded-lg bg-muted">
+      <Icon as={icon} size={16} className="text-muted-foreground" />
+    </View>
+  );
+}
+
+/** Line between rows, starting under the label. */
+export function RowDivider() {
+  return <View className="ml-14 h-px bg-border" />;
+}

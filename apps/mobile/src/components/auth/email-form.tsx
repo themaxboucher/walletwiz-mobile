@@ -1,18 +1,22 @@
 import { fieldErrors, signInSchema, signUpSchema } from '@walletwiz/validators';
 import { type ComponentRef, useRef, useState } from 'react';
-import { ActivityIndicator, type TextInput, View } from 'react-native';
+import { type TextInput, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { PrimaryButton } from '@/components/primary-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
-import { useThemeColors } from '@/lib/use-theme-colors';
 
 export type AuthMode = 'sign-in' | 'sign-up';
 
-export function EmailForm({ mode, onError }: { mode: AuthMode; onError: (message: string) => void }) {
-  const { colors } = useThemeColors();
+export function EmailForm({
+  mode,
+  onError,
+}: {
+  mode: AuthMode;
+  onError: (message: string) => void;
+}) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -108,13 +112,13 @@ export function EmailForm({ mode, onError }: { mode: AuthMode; onError: (message
           className={fieldClass(!!errors.password)}
         />
       </Field>
-      <Button className="mt-2 h-[50px] rounded-[14px]" disabled={submitting} onPress={submit}>
-        {submitting ? (
-          <ActivityIndicator color={colors.primaryForeground} />
-        ) : (
-          <Text className="text-[17px] font-semibold">{isSignUp ? 'Create account' : 'Sign in'}</Text>
-        )}
-      </Button>
+      <View className="mt-2">
+        <PrimaryButton
+          label={isSignUp ? 'Create account' : 'Sign in'}
+          loading={submitting}
+          onPress={submit}
+        />
+      </View>
     </View>
   );
 }

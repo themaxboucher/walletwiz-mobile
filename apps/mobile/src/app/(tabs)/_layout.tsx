@@ -17,7 +17,8 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
@@ -41,7 +42,8 @@ export default function TabsLayout() {
           tabBarIcon: () => (
             <View
               className="size-11 items-center justify-center rounded-full bg-primary"
-              style={{ marginTop: 12 }}>
+              style={{ marginTop: 12 }}
+            >
               <Plus color={colors.primaryForeground} size={24} strokeWidth={2.5} />
             </View>
           ),

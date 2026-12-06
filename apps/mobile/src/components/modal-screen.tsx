@@ -1,0 +1,32 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/ui/text';
+
+/** Page for routes shown with `presentation: 'modal'`: Cancel, a title and the body. */
+export function ModalScreen({ title, children }: { title: string; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      className="flex-1 bg-background"
+      style={{
+        // iOS shows modals as a sheet below the status bar; Android fills the screen.
+        paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 12,
+        paddingBottom: Math.max(insets.bottom, 16),
+      }}
+    >
+      <View className="h-11 flex-row items-center px-5">
+        <Pressable role="button" hitSlop={12} className="w-20" onPress={() => router.back()}>
+          <Text className="text-[17px] text-primary">Cancel</Text>
+        </Pressable>
+        <Text numberOfLines={1} className="flex-1 text-center text-[17px] font-semibold">
+          {title}
+        </Text>
+        <View className="w-20" />
+      </View>
+      {children}
+    </View>
+  );
+}

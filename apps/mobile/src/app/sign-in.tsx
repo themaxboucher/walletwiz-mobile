@@ -1,9 +1,17 @@
 import { useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmailForm, type AuthMode } from '@/components/auth/email-form';
 import { SocialButtons } from '@/components/auth/social-buttons';
+import { ErrorBox } from '@/components/feedback';
 import { LogoMark } from '@/components/logo';
 import { Text } from '@/components/ui/text';
 
@@ -17,11 +25,13 @@ export default function SignInScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-background"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <ScrollView
         contentContainerClassName="flex-grow justify-center gap-8 px-6"
         contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+      >
         <View className="items-center gap-4">
           <LogoMark />
           <View className="items-center gap-1.5">
@@ -38,11 +48,7 @@ export default function SignInScreen() {
           <SocialButtons onError={setError} />
           {/* key resets the form fields when switching modes */}
           <EmailForm key={mode} mode={mode} onError={setError} />
-          {error ? (
-            <View className="rounded-xl bg-destructive/10 px-4 py-3">
-              <Text className="text-sm text-destructive">{error}</Text>
-            </View>
-          ) : null}
+          {error ? <ErrorBox message={error} /> : null}
         </View>
 
         <Pressable
@@ -52,10 +58,13 @@ export default function SignInScreen() {
             Keyboard.dismiss();
             setError('');
             setMode(isSignUp ? 'sign-in' : 'sign-up');
-          }}>
+          }}
+        >
           <Text className="text-muted-foreground">
             {isSignUp ? 'Already have an account? ' : 'New to WalletWiz? '}
-            <Text className="font-semibold text-primary">{isSignUp ? 'Sign in' : 'Create one'}</Text>
+            <Text className="font-semibold text-primary">
+              {isSignUp ? 'Sign in' : 'Create one'}
+            </Text>
           </Text>
         </Pressable>
       </ScrollView>

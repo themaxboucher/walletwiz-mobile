@@ -17,7 +17,7 @@ export { ErrorBoundary } from 'expo-router';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const { scheme } = useThemeColors();
+  const { scheme, colors } = useThemeColors();
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
@@ -32,6 +32,16 @@ export default function RootLayout() {
 
   const isSignedIn = !!session?.user;
 
+  // Screens that slide in from the side with a title and back button.
+  const pushed = {
+    headerShown: true,
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: 'minimal',
+    headerStyle: { backgroundColor: colors.background },
+    headerTintColor: colors.primary,
+    headerTitleStyle: { color: colors.foreground },
+  } as const;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider value={NAV_THEME[scheme]}>
@@ -40,15 +50,12 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Protected guard={isSignedIn}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="add"
-                options={{
-                  presentation: 'formSheet',
-                  sheetAllowedDetents: [0.45],
-                  sheetGrabberVisible: true,
-                  sheetCornerRadius: 28,
-                }}
-              />
+              <Stack.Screen name="budgets" options={{ ...pushed, title: 'Budgets' }} />
+              <Stack.Screen name="categories" options={{ ...pushed, title: 'Categories' }} />
+              <Stack.Screen name="add" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="expense/[id]" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="budget-edit" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="category-edit" options={{ presentation: 'modal' }} />
             </Stack.Protected>
             <Stack.Protected guard={!isSignedIn}>
               <Stack.Screen name="sign-in" />

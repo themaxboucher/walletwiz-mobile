@@ -120,7 +120,8 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
       variant="outline"
       className="h-[50px] rounded-[14px] bg-card"
       disabled={loading}
-      onPress={signInWithGoogle}>
+      onPress={signInWithGoogle}
+    >
       <GoogleLogo />
       <Text className="text-[17px] font-semibold">Continue with Google</Text>
     </Button>

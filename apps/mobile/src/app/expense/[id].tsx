@@ -1,0 +1,56 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Alert } from 'react-native';
+
+import { ExpenseForm } from '@/components/expense-form';
+import { ErrorBox, LoadingOrError } from '@/components/feedback';
+import { ModalScreen } from '@/components/modal-screen';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { errorMessage } from '@/lib/errors';
+import { useTRPC } from '@/lib/trpc';
+
+export default function EditExpenseScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const trpc = useTRPC();
+
+  const close = () => router.back();
+  const update = useMutation(trpc.transaction.update.mutationOptions({ onSuccess: close }));
+  const remove = useMutation(trpc.transaction.delete.mutationOptions({ onSuccess: close }));
+  const isRemoving = remove.isPending || remove.isSuccess;
+
+  const expense = useQuery(
+    // Once it's deleted, don't ask the server for it again.
+    trpc.transaction.byId.queryOptions({ id }, { enabled: !isRemoving }),
+  );
+
+  function confirmRemove() {
+    Alert.alert('Delete this expense?', 'This can’t be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id }) },
+    ]);
+  }
+
+  return (
+    <ModalScreen title="Edit expense">
+      {expense.data ? (
+        <ExpenseForm
+          expense={expense.data}
+          saving={update.isPending || update.isSuccess}
+          error={update.error}
+          onSave={(input) => update.mutate({ id, ...input })}
+          footer={
+            <>
+              {remove.error ? <ErrorBox message={errorMessage(remove.error)} /> : null}
+              <Button variant="ghost" disabled={isRemoving} onPress={confirmRemove}>
+                <Text className="font-semibold text-destructive">Delete expense</Text>
+              </Button>
+            </>
+          }
+        />
+      ) : (
+        <LoadingOrError queries={[expense]} />
+      )}
+    </ModalScreen>
+  );
+}

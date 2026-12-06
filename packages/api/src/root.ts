@@ -1,3 +1,8 @@
+import { budgetRouter } from './routers/budget';
+import { categoryRouter } from './routers/category';
+import { storeRouter } from './routers/store';
+import { summaryRouter } from './routers/summary';
+import { transactionRouter } from './routers/transaction';
 import { userRouter } from './routers/user';
 import { createTRPCRouter, publicProcedure } from './trpc';
 
@@ -6,6 +11,11 @@ export const appRouter = createTRPCRouter({
   /** Which social sign-in buttons the app should show. */
   authProviders: publicProcedure.query(({ ctx }) => ctx.authProviders),
   user: userRouter,
+  category: categoryRouter,
+  store: storeRouter,
+  transaction: transactionRouter,
+  budget: budgetRouter,
+  summary: summaryRouter,
 });
 
 export type AppRouter = typeof appRouter;

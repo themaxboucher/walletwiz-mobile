@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
@@ -8,22 +8,23 @@ import { cn } from '@/lib/utils';
 /** Scrollable page body that clears the status bar / notch. */
 export function Screen({
   children,
-  className,
-  contentClassName,
+  hasHeader = false,
 }: {
   children: ReactNode;
-  className?: string;
-  contentClassName?: string;
+  /** The route shows a navigation header, which already clears the status bar. */
+  hasHeader?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
-      className={cn('flex-1 bg-background', className)}
-      contentContainerClassName={cn('gap-6 px-5 pb-10', contentClassName)}
-      contentContainerStyle={{ paddingTop: insets.top + 16 }}
-      keyboardShouldPersistTaps="handled">
-      {children}
-    </ScrollView>
+    // Padding outside the scroll view, so content never scrolls under the clock.
+    <View className="flex-1 bg-background" style={{ paddingTop: hasHeader ? 0 : insets.top }}>
+      <ScrollView
+        contentContainerClassName={cn('gap-6 px-5 pb-10', hasHeader ? 'pt-2' : 'pt-4')}
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -42,5 +43,25 @@ export function SectionTitle({ children }: { children: string }) {
     <Text className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
       {children}
     </Text>
+  );
+}
+
+/** Section title with a link on the right. */
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action: string;
+  onAction: () => void;
+}) {
+  return (
+    <View className="flex-row items-center justify-between">
+      <SectionTitle>{title}</SectionTitle>
+      <Pressable role="button" hitSlop={12} className="px-1 active:opacity-60" onPress={onAction}>
+        <Text className="text-sm font-semibold text-primary">{action}</Text>
+      </Pressable>
+    </View>
   );
 }

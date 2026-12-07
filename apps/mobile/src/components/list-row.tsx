@@ -55,6 +55,16 @@ export function ShowMoreRow({ count, onPress }: { count: number; onPress: () => 
   );
 }
 
+/** One row in a form: an icon, then the field. */
+export function FieldRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <View className="h-12 flex-row items-center gap-3 px-4">
+      {icon}
+      {children}
+    </View>
+  );
+}
+
 /** Line between rows, starting under the label. */
 export function RowDivider() {
   return <View className="ml-14 h-px bg-border" />;

@@ -4,7 +4,9 @@ import { Alert } from 'react-native';
 
 import { ExpenseForm } from '@/components/expense-form';
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
+import { LastChange } from '@/components/last-change';
 import { ModalScreen } from '@/components/modal-screen';
+import { PastExpense } from '@/components/past-expense';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/errors';
@@ -31,6 +33,13 @@ export default function EditExpenseScreen() {
     ]);
   }
 
+  if (expense.data && !expense.data.canEdit) {
+    return (
+      <ModalScreen title="Expense" closeLabel="Close">
+        <PastExpense expense={expense.data} />
+      </ModalScreen>
+    );
+  }
   return (
     <ModalScreen title="Edit expense">
       {expense.data ? (
@@ -45,6 +54,7 @@ export default function EditExpenseScreen() {
               <Button variant="ghost" disabled={isRemoving} onPress={confirmRemove}>
                 <Text className="font-semibold text-destructive">Delete expense</Text>
               </Button>
+              <LastChange expense={expense.data} />
             </>
           }
         />

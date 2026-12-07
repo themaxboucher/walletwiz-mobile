@@ -29,6 +29,20 @@
       "when": 1796602180169,
       "tag": "0003_groceries",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796603897844,
+      "tag": "0004_household",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796603898891,
+      "tag": "0005_share_categories",
+      "breakpoints": true
     }
   ]
 }

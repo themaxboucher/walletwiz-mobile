@@ -1,0 +1,178 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { RouterOutputs } from '@walletwiz/api';
+import { Fragment, useState } from 'react';
+import { Alert, Pressable, Switch, View } from 'react-native';
+
+import { BalanceCard } from '@/components/balance-card';
+import { CategoryBadge } from '@/components/category-badge';
+import { ErrorBox, LoadingOrError } from '@/components/feedback';
+import { ShowMoreRow } from '@/components/list-row';
+import { SectionTitle } from '@/components/screen';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { fullDate } from '@/lib/dates';
+import { errorMessage } from '@/lib/errors';
+import { firstName, formatMoney } from '@/lib/format';
+import { useTRPC } from '@/lib/trpc';
+import { useCurrency } from '@/lib/use-currency';
+import { useThemeColors } from '@/lib/use-theme-colors';
+
+type Household = NonNullable<RouterOutputs['household']['current']>;
+
+/** Payments shown before "Show more". */
+const LATEST_PAYMENTS = 5;
+
+export function LinkedHousehold({ household }: { household: Household }) {
+  const partner = firstName(household.partnerName);
+  return (
+    <>
+      <BalanceCard household={household} />
+      <Payments partner={partner} />
+      <SharedCategories partner={partner} />
+      <Unlink household={household} partner={partner} />
+    </>
+  );
+}
+
+function SharedCategories({ partner }: { partner: string }) {
+  const { colors } = useThemeColors();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const categories = useQuery(trpc.category.list.queryOptions());
+  const setShared = useMutation(
+    trpc.household.setShared.mutationOptions({
+      // Moves the switch right away instead of after the next refresh.
+      onMutate: ({ categoryId, shared }) => {
+        queryClient.setQueryData(trpc.category.list.queryKey(), (list) =>
+          list?.map((category) =>
+            category.id === categoryId ? { ...category, isShared: shared } : category,
+          ),
+        );
+      },
+      onError: (error) => {
+        queryClient.invalidateQueries();
+        Alert.alert('That didn’t work', errorMessage(error));
+      },
+    }),
+  );
+
+  return (
+    <View className="gap-3">
+      <SectionTitle>Shared categories</SectionTitle>
+      {categories.data ? (
+        <View className="rounded-2xl bg-card py-1">
+          {categories.data.map((category) => (
+            <View key={category.id} className="min-h-[52px] flex-row items-center gap-3 px-4">
+              <CategoryBadge category={category} size={32} />
+              <Text numberOfLines={1} className="flex-1 font-medium">
+                {category.name}
+              </Text>
+              <Switch
+                className="self-center"
+                accessibilityLabel={`Share ${category.name}`}
+                trackColor={{ true: colors.primary }}
+                value={category.isShared}
+                onValueChange={(shared) => setShared.mutate({ categoryId: category.id, shared })}
+              />
+            </View>
+          ))}
+        </View>
+      ) : (
+        <LoadingOrError queries={[categories]} />
+      )}
+      <Text className="px-1 text-sm leading-5 text-muted-foreground">
+        {`You and ${partner} both see new expenses in these categories. Past expenses stay as they are when you change this.`}
+      </Text>
+    </View>
+  );
+}
+
+function Payments({ partner }: { partner: string }) {
+  const currency = useCurrency();
+  const trpc = useTRPC();
+  const payments = useQuery(trpc.household.payments.queryOptions());
+  const deletePayment = useMutation(trpc.household.deletePayment.mutationOptions());
+  const [showAll, setShowAll] = useState(false);
+
+  if (!payments.data?.length) {
+    return null;
+  }
+  const shown = showAll ? payments.data : payments.data.slice(0, LATEST_PAYMENTS);
+  const hiddenCount = payments.data.length - shown.length;
+
+  function confirmDelete(id: string) {
+    Alert.alert('Delete this payment?', 'The amount will be owed again.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => deletePayment.mutate({ id }) },
+    ]);
+  }
+
+  return (
+    <View className="gap-3">
+      <SectionTitle>Payments</SectionTitle>
+      {deletePayment.error ? <ErrorBox message={errorMessage(deletePayment.error)} /> : null}
+      <View className="rounded-2xl bg-card">
+        {shown.map(({ id, paidByYou, amountCents, date }, index) => (
+          <Fragment key={id}>
+            {index > 0 ? <View className="ml-4 h-px bg-border" /> : null}
+            <Pressable
+              role="button"
+              accessibilityHint="Deletes the payment"
+              className="min-h-[60px] flex-row items-center gap-3 px-4 py-2.5 active:opacity-60"
+              onPress={() => confirmDelete(id)}
+            >
+              <View className="flex-1">
+                <Text numberOfLines={1} className="font-medium">
+                  {paidByYou ? `You paid ${partner}` : `${partner} paid you`}
+                </Text>
+                <Text className="text-sm text-muted-foreground">{fullDate(date)}</Text>
+              </View>
+              <Text className="font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
+                {formatMoney(amountCents, currency)}
+              </Text>
+            </Pressable>
+          </Fragment>
+        ))}
+        {hiddenCount > 0 ? (
+          <ShowMoreRow count={hiddenCount} onPress={() => setShowAll(true)} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function Unlink({ household, partner }: { household: Household; partner: string }) {
+  const trpc = useTRPC();
+  const unlink = useMutation(trpc.household.unlink.mutationOptions());
+
+  function confirmUnlink() {
+    if (household.balanceCents !== 0) {
+      Alert.alert('Settle up first', `You can unlink once you and ${partner} are even.`);
+      return;
+    }
+    Alert.alert(
+      `Unlink from ${partner}?`,
+      'You’ll stop sharing new expenses. You both keep your share of past ones, but can’t change them anymore.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Unlink', style: 'destructive', onPress: () => unlink.mutate() },
+      ],
+    );
+  }
+
+  return (
+    <View className="gap-3">
+      {unlink.error ? <ErrorBox message={errorMessage(unlink.error)} /> : null}
+      <Text className="text-center text-sm text-muted-foreground">
+        {`Linked with ${household.partnerName} since ${fullDate(household.startsOn)}`}
+      </Text>
+      <Button
+        variant="ghost"
+        disabled={unlink.isPending || unlink.isSuccess}
+        onPress={confirmUnlink}
+      >
+        <Text className="font-semibold text-destructive">Unlink</Text>
+      </Button>
+    </View>
+  );
+}

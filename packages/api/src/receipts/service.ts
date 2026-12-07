@@ -1,7 +1,9 @@
-import { and, desc, eq, isNull, lt, or } from '@walletwiz/db';
+import { and, eq, isNull, lt, or } from '@walletwiz/db';
 import { db } from '@walletwiz/db/client';
-import { category, receipt, store } from '@walletwiz/db/schema';
+import { category, receipt } from '@walletwiz/db/schema';
 
+import { listStores } from '../lib/stores';
+import { isVisibleReceipt } from './access';
 import { replaceItems, reuseSavedNames } from './items';
 import {
   type OpenRouterConfig,
@@ -91,7 +93,7 @@ export function createReceiptService({
     const [found] = await db
       .select({ pageKeys: receipt.pageKeys })
       .from(receipt)
-      .where(and(eq(receipt.id, id), eq(receipt.userId, userId)))
+      .where(isVisibleReceipt(db, userId, id))
       .limit(1);
     const key = found?.pageKeys[page];
     return key ? storage.get(key) : null;
@@ -117,12 +119,7 @@ export function createReceiptService({
           .select({ id: category.id, name: category.name })
           .from(category)
           .where(and(eq(category.userId, found.userId), isNull(category.archivedAt))),
-        db
-          .select({ name: store.name })
-          .from(store)
-          .where(eq(store.userId, found.userId))
-          .orderBy(desc(store.lastUsedAt))
-          .limit(100),
+        listStores(db, found.userId),
       ]);
       const { model, rawOutput, reading } = await readReceipt(openRouter, {
         photos,

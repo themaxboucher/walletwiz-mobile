@@ -56,6 +56,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="budgets" options={{ ...pushed, title: 'Budgets' }} />
               <Stack.Screen name="categories" options={{ ...pushed, title: 'Categories' }} />
+              <Stack.Screen name="household" options={{ ...pushed, title: 'Household' }} />
               <Stack.Screen name="add" options={{ presentation: 'modal' }} />
               <Stack.Screen name="expense/[id]" options={{ presentation: 'modal' }} />
               <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
@@ -66,6 +67,8 @@ export default function RootLayout() {
               />
               <Stack.Screen name="budget-edit" options={{ presentation: 'modal' }} />
               <Stack.Screen name="category-edit" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="join" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="settle-up" options={{ presentation: 'modal' }} />
             </Stack.Protected>
             <Stack.Protected guard={!isSignedIn}>
               <Stack.Screen name="sign-in" />

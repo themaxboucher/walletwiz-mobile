@@ -4,12 +4,13 @@ import { CircleAlert } from 'lucide-react-native';
 import { type ReactNode, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { ExpenseFields, saveLabel, useExpenseFields } from '@/components/expense-fields';
+import { ExpenseFields, findProblem, useExpenseFields } from '@/components/expense-fields';
 import { ErrorBox } from '@/components/feedback';
 import { MoneyInput } from '@/components/money-input';
 import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { PrimaryButton } from '@/components/primary-button';
 import { type ItemDraft, ReceiptItems } from '@/components/receipt-items';
+import { useSplit } from '@/components/split-fields';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/errors';
@@ -39,7 +40,7 @@ export function ReceiptForm({
   footer: ReactNode;
 }) {
   const photos = useReceiptPhotos(receipt.id, receipt.pageCount);
-  const [amountCents, setAmountCents] = useState(Math.max(receipt.amountCents ?? 0, 0));
+  const [amountCents, setAmountCents] = useState(Math.max(receipt.totalCents ?? 0, 0));
   const [items, setItems] = useState<ItemDraft[]>(() =>
     receipt.items.map((item) => ({ ...item, key: randomUUID() })),
   );
@@ -49,10 +50,18 @@ export function ReceiptForm({
     storeName: receipt.storeName,
     date: receipt.date,
     note: receipt.expense?.note,
+    paidByYou: receipt.expense?.paidByYou,
   });
 
   const { categoryId, date, storeName, note } = fields;
+  const split = useSplit({
+    expense: receipt.expense,
+    categoryId,
+    date,
+    totalCents: amountCents,
+  });
   const hasUnnamedItem = items.some(({ name }) => !name.trim());
+  const problem = hasUnnamedItem ? 'Name every item' : findProblem(amountCents, categoryId, split);
   const sums = addUp(receipt, items);
   const isOff = items.length > 0 && amountCents > 0 && sums.allCents !== amountCents;
 
@@ -65,6 +74,7 @@ export function ReceiptForm({
         date,
         storeName,
         note,
+        split: split.input,
         items: items.map(({ key: _key, ...item }) => item),
       });
     }
@@ -101,7 +111,7 @@ export function ReceiptForm({
             ))}
           </View>
         ) : null}
-        <ExpenseFields fields={fields} />
+        <ExpenseFields fields={fields} split={split} />
         <ReceiptItems items={items} onChange={setItems} />
         {items.length > 0 ? (
           <Breakdown
@@ -116,9 +126,9 @@ export function ReceiptForm({
       <View className="gap-3 px-5 pt-3">
         {error ? <ErrorBox message={errorMessage(error)} /> : null}
         <PrimaryButton
-          label={hasUnnamedItem ? 'Name every item' : saveLabel(amountCents > 0, !!categoryId)}
+          label={problem ?? 'Save'}
           loading={saving}
-          disabled={amountCents === 0 || !categoryId || hasUnnamedItem}
+          disabled={problem !== null}
           onPress={save}
         />
       </View>

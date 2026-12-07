@@ -18,6 +18,7 @@ import { currentMonth, monthName, relativeDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
+import { useRefreshControl } from '@/lib/use-refresh-control';
 import { cn } from '@/lib/utils';
 
 export default function TransactionsScreen() {
@@ -28,6 +29,7 @@ export default function TransactionsScreen() {
   const [search, setSearch] = useState('');
 
   const insets = useSafeAreaInsets();
+  const refreshControl = useRefreshControl();
   const currency = useCurrency();
   const trpc = useTRPC();
   const transactions = useQuery(trpc.transaction.list.queryOptions({ month }));
@@ -51,6 +53,7 @@ export default function TransactionsScreen() {
       className="flex-1 bg-background"
       style={{ marginTop: insets.top }}
       contentContainerClassName="px-5 pb-10 pt-4"
+      refreshControl={refreshControl}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       stickySectionHeadersEnabled={false}

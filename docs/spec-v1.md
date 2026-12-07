@@ -30,7 +30,7 @@ Decisions agreed in the design interview on 2026-12-06. Items marked **(default)
   - **Settling up:** a running balance shows who owes whom, and **Settle up** records a payback.
   - **Editing:** either partner can edit or delete shared transactions, and an "Edited by …" label shows who changed it last.
   - **Linking:** sharing starts on the link date; older transactions stay private.
-  - **Unlinking:** you must settle the balance first. Each person keeps their own share of past shared transactions, so their history doesn't change.
+  - **Unlinking:** you must settle the balance first. Each person keeps their own share of past shared transactions, so their history doesn't change, and neither can edit them anymore.
 - **Offline:** online-first. The app opens from cached data, and receipts scanned offline queue on the phone and upload when you're back online.
 - **Push notifications (minimal):**
   - your partner logged a shared expense
@@ -82,14 +82,14 @@ walletwiz-mobile/
 ## Data model sketch
 
 - **Better Auth tables:** `user`, `session`, `account`, `verification`. Add `currency` and `displayName` to the user.
-- `household`; `household_member` (user, joined_at, left_at; at most 2 active, enforced in the API); `household_invite` (code, expires_at, used_by)
-- `category`: owned by **either** a user (private) **or** a household (shared). Holds name, icon, color, archived_at.
+- `household` (starts_on); `household_member` (one household per user; both rows are deleted on unlinking); `household_invite` (user, code, expires_at; deleted once used)
+- `category`: owned by a user. Holds name, icon, color, archived_at. A shared category is one category per person with the same `shared_id`, so names, budgets and history stay personal.
 - `budget`: user, category (null means the overall budget), amount_cents, `effective_from` month. The budget for a month is the latest row at or before it, so editing a budget never rewrites past months.
-- `store`: name, normalized name, last-used category. Owned by a user or household.
-- `transaction`: paid_by user, category, store, `date` (a calendar **date**, not a timestamp, to avoid month-boundary timezone bugs), total_cents, note, receipt, created_by/updated_by, deleted_at
-- `transaction_share`: transaction, user, share_cents. Personal transactions have one row and shared ones have two.
+- `store`: name, normalized name. Owned by a user. Suggestions come from the expenses you have a share in.
+- `transaction`: paid_by user, household (if shared), store, `date` (a calendar **date**, not a timestamp, to avoid month-boundary timezone bugs), total_cents, note, receipt, created_by/updated_by, deleted_at
+- `transaction_share`: transaction, user, their category, share_cents. Personal transactions have one row and shared ones have two.
   - **Your spending is the sum of your share rows.** This also keeps history intact after unlinking.
-- `settlement`: household, from_user, to_user, amount_cents, date. Balance = the partner's shares of what you paid, minus their shares of what they paid, adjusted by settlements.
+- `settlement`: household, paid_by, amount_cents, date. Balance = the partner's shares of what you paid, minus their shares of what they paid, adjusted by settlements.
 - `receipt`: uploaded_by, image keys, status (`queued → processing → needs_review → saved | failed`), model, raw_output, subtotal/tax/total cents, raw store name
 - `receipt_item`: receipt, raw_name, clean_name, sub_category, quantity, unit/total/discount cents
 - `push_token`: user, Expo token

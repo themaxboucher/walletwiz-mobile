@@ -1,5 +1,11 @@
-import { and, desc, eq, inArray } from '@walletwiz/db';
-import { category, receipt, receiptItem, transaction } from '@walletwiz/db/schema';
+import { and, desc, eq, gt, inArray } from '@walletwiz/db';
+import {
+  category,
+  receipt,
+  receiptItem,
+  transaction,
+  transactionShare,
+} from '@walletwiz/db/schema';
 import { type ItemSubCategory, monthSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
@@ -9,14 +15,17 @@ import { itemSubCategory } from '../receipts/items';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const groceryRouter = createTRPCRouter({
-  /** A month's grocery trips by store and, from their receipts, what was bought. */
+  /**
+   * A month's grocery trips by store and, from their receipts, what was bought.
+   * Amounts are your share, also for the items of a shared receipt.
+   */
   month: protectedProcedure
     .input(z.object({ month: monthSchema }))
     .query(async ({ ctx, input: { month } }) => {
       const trips = await selectExpenses(
         ctx.db,
         ctx.session.user.id,
-        and(eq(category.isGroceries, true), isInMonth(month)),
+        and(eq(category.isGroceries, true), gt(transactionShare.shareCents, 0), isInMonth(month)),
       );
       const lines = await ctx.db
         .select({
@@ -37,11 +46,20 @@ export const groceryRouter = createTRPCRouter({
         )
         .orderBy(desc(transaction.date), desc(transaction.createdAt));
 
-      const items = groupItems(lines);
+      const yourPart = new Map(
+        trips.map(({ receiptId, amountCents, totalCents }) => [
+          receiptId,
+          amountCents / totalCents,
+        ]),
+      );
+      const items = groupItems(
+        lines.map((line) => ({ ...line, yourPart: yourPart.get(line.receiptId) ?? 1 })),
+      );
       return {
         categoryId: trips[0]?.category.id ?? null,
         spentCents: trips.reduce((total, { amountCents }) => total + amountCents, 0),
         tripCount: trips.length,
+        hasSharedTrips: trips.some(({ partnerName }) => partnerName !== null),
         stores: groupByStore(trips),
         /** Trips that have items. The rest were added by hand. */
         itemizedTripCount: new Set(lines.map(({ receiptId }) => receiptId)).size,
@@ -58,6 +76,8 @@ interface Line {
   subCategory: ItemSubCategory;
   totalCents: number;
   discountCents: number;
+  /** Your share of the receipt, from 0 to 1. */
+  yourPart: number;
 }
 
 interface Item {
@@ -78,9 +98,12 @@ function groupItems(newestFirst: Line[]): Item[] {
     .map((lines) => ({
       name: lines[0]!.name,
       subCategory: lines[0]!.subCategory,
-      spentCents: lines.reduce(
-        (total, { totalCents, discountCents }) => total + totalCents - discountCents,
-        0,
+      spentCents: Math.round(
+        lines.reduce(
+          (total, { totalCents, discountCents, yourPart }) =>
+            total + (totalCents - discountCents) * yourPart,
+          0,
+        ),
       ),
       // Returns have a negative price and aren't another purchase.
       tripCount: new Set(

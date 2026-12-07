@@ -18,6 +18,10 @@ export function greeting(date = new Date()): string {
   return 'Good evening';
 }
 
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? '';
+}
+
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const first = parts[0]?.[0] ?? '';

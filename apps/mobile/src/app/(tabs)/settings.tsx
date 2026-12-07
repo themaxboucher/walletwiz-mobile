@@ -11,12 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
-import { initials } from '@/lib/format';
+import { firstName, initials } from '@/lib/format';
 import { queryClient, useTRPC } from '@/lib/trpc';
 
 export default function SettingsScreen() {
   const trpc = useTRPC();
   const me = useQuery(trpc.user.me.queryOptions());
+  const household = useQuery(trpc.household.current.queryOptions());
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
@@ -56,6 +57,13 @@ export default function SettingsScreen() {
             label="Categories"
             onPress={() => router.push('/categories')}
           />
+          <RowDivider />
+          <ListRow
+            leading={<RowIcon icon={Users} />}
+            label="Household"
+            value={household.data ? firstName(household.data.partnerName) : 'Not linked'}
+            onPress={() => router.push('/household')}
+          />
         </View>
       </View>
 
@@ -73,8 +81,6 @@ export default function SettingsScreen() {
             label="Appearance"
             value="Matches your phone"
           />
-          <RowDivider />
-          <ListRow leading={<RowIcon icon={Users} />} label="Household" value="Not linked" />
         </View>
       </View>
 

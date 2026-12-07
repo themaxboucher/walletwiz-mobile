@@ -73,7 +73,7 @@ function GroceryMonth({ month, groceries }: { month: string; groceries: Grocerie
 
 function TotalCard({ month, groceries }: { month: string; groceries: Groceries }) {
   const currency = useCurrency();
-  const { spentCents, tripCount } = groceries;
+  const { spentCents, tripCount, hasSharedTrips } = groceries;
   const average = formatMoney(Math.round(spentCents / tripCount), currency);
   return (
     <View className="gap-1 rounded-3xl bg-card p-5 shadow-sm shadow-black/5">
@@ -84,6 +84,9 @@ function TotalCard({ month, groceries }: { month: string; groceries: Groceries }
       <Text className="font-medium">
         {tripCount === 1 ? '1 trip' : `${tripCount} trips, ${average} on average`}
       </Text>
+      {hasSharedTrips ? (
+        <Text className="text-sm text-muted-foreground">Only your share of shared trips</Text>
+      ) : null}
     </View>
   );
 }

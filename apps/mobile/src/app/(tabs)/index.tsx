@@ -5,6 +5,7 @@ import { CircleAlert, ReceiptText } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 
+import { BalanceCard } from '@/components/balance-card';
 import { budgetStatus, CategoryBudgetRow } from '@/components/budget-meter';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
@@ -17,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { currentMonth, daysInMonth, monthName, relativeDay, shortDate } from '@/lib/dates';
-import { formatMoney, greeting, initials } from '@/lib/format';
+import { firstName, formatMoney, greeting, initials } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
 
@@ -32,15 +33,16 @@ export default function HomeScreen() {
   const me = useQuery(trpc.user.me.queryOptions());
   const summary = useQuery(trpc.summary.month.queryOptions({ month }));
   const recent = useQuery(trpc.transaction.recent.queryOptions());
-
-  const firstName = me.data?.name.split(' ')[0] ?? '';
+  const household = useQuery(trpc.household.current.queryOptions());
 
   return (
     <Screen>
       <View className="flex-row items-center justify-between">
         <View className="gap-0.5">
           <Text className="text-muted-foreground">{greeting()}</Text>
-          <Text className="text-2xl font-bold tracking-tight">{firstName || ' '}</Text>
+          <Text className="text-2xl font-bold tracking-tight">
+            {firstName(me.data?.name ?? '') || ' '}
+          </Text>
         </View>
         <View className="size-11 items-center justify-center rounded-full bg-accent">
           <Text className="font-semibold text-accent-foreground">
@@ -55,6 +57,9 @@ export default function HomeScreen() {
       {summary.data && recent.data ? (
         <>
           <SpendingCard month={month} summary={summary.data} />
+          {household.data ? (
+            <BalanceCard household={household.data} onPress={() => router.push('/household')} />
+          ) : null}
           {summary.data.categories.length > 0 ? (
             <CategoriesSection month={month} categories={summary.data.categories} />
           ) : null}

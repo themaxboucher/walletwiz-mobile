@@ -3,6 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
+import { useRefreshControl } from '@/lib/use-refresh-control';
 import { cn } from '@/lib/utils';
 
 /** Scrollable page body that clears the status bar / notch. */
@@ -15,10 +16,12 @@ export function Screen({
   hasHeader?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const refreshControl = useRefreshControl();
   return (
     // Padding outside the scroll view, so content never scrolls under the clock.
     <View className="flex-1 bg-background" style={{ paddingTop: hasHeader ? 0 : insets.top }}>
       <ScrollView
+        refreshControl={refreshControl}
         contentContainerClassName={cn('gap-6 px-5 pb-10', hasHeader ? 'pt-2' : 'pt-4')}
         keyboardShouldPersistTaps="handled"
       >

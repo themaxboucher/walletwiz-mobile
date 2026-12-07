@@ -53,6 +53,15 @@ export function shortDate(date: string): string {
   return parseDate(date).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
 }
 
+/** "Dec 3, 2026" */
+export function fullDate(date: string): string {
+  return parseDate(date).toLocaleDateString(LOCALE, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
 /** "Today", "Yesterday" or "Thu, Dec 3" */
 export function relativeDay(date: string): string {
   if (date === today()) return 'Today';

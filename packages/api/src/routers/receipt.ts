@@ -5,6 +5,7 @@ import { saveReceiptSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { createExpense, selectExpenses, updateExpense } from '../lib/expenses';
+import { isVisibleReceipt } from '../receipts/access';
 import { itemSubCategory, replaceItems } from '../receipts/items';
 import { isStuck } from '../receipts/service';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
@@ -35,7 +36,10 @@ export const receiptRouter = createTRPCRouter({
   /** What the review form starts from: the saved expense, or what the model read. */
   byId: protectedProcedure.input(byId).query(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
-    const [found] = await ctx.db.select().from(receipt).where(isOwn(userId, input.id));
+    const [found] = await ctx.db
+      .select()
+      .from(receipt)
+      .where(isVisibleReceipt(ctx.db, userId, input.id));
     if (!found) {
       throwNotFound();
     }
@@ -67,7 +71,7 @@ export const receiptRouter = createTRPCRouter({
       failureMessage: stuck ? 'Reading this receipt took too long.' : found.failureMessage,
       pageCount: found.pageKeys.length,
       expense,
-      amountCents: expense ? expense.amountCents : found.totalCents,
+      totalCents: expense ? expense.totalCents : found.totalCents,
       storeName: expense ? expense.storeName : found.storeName,
       date: expense ? expense.date : found.date,
       suggestedCategoryId: found.suggestedCategoryId,
@@ -84,12 +88,13 @@ export const receiptRouter = createTRPCRouter({
     .mutation(async ({ ctx, input: { id, items, ...expense } }) => {
       const userId = ctx.session.user.id;
       await ctx.db.transaction(async (tx) => {
-        // Locked, so two taps on Save can't create two expenses.
+        // Locked, so two taps on Save can't create two expenses. Whether you can see it
+        // depends on its expense, so that's checked after waiting for the lock.
+        await tx.select({ id: receipt.id }).from(receipt).where(eq(receipt.id, id)).for('update');
         const [found] = await tx
           .select({ transactionId: receipt.transactionId })
           .from(receipt)
-          .where(isOwn(userId, id))
-          .for('update');
+          .where(isVisibleReceipt(tx, userId, id));
         if (!found) {
           throwNotFound();
         }
@@ -114,10 +119,6 @@ export const receiptRouter = createTRPCRouter({
     .input(byId)
     .mutation(({ ctx, input }) => ctx.receipts.discard(ctx.session.user.id, input.id)),
 });
-
-function isOwn(userId: string, id: string) {
-  return and(eq(receipt.id, id), eq(receipt.userId, userId));
-}
 
 function throwNotFound(): never {
   throw new TRPCError({ code: 'NOT_FOUND', message: 'That receipt no longer exists.' });

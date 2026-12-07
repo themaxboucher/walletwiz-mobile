@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import {
   createExpense,
-  isOwnExpense,
+  deleteExpense,
   selectExpenses,
   throwExpenseNotFound,
   updateExpense,
@@ -42,13 +42,6 @@ export const transactionRouter = createTRPCRouter({
     }),
 
   delete: protectedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
-    const deleted = await ctx.db
-      .update(transaction)
-      .set({ deletedAt: new Date() })
-      .where(isOwnExpense(ctx.session.user.id, input.id))
-      .returning({ id: transaction.id });
-    if (deleted.length === 0) {
-      throwExpenseNotFound();
-    }
+    await ctx.db.transaction((tx) => deleteExpense(tx, ctx.session.user.id, input.id));
   }),
 });

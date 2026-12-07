@@ -1,6 +1,6 @@
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { ReceiptText } from 'lucide-react-native';
+import { ReceiptText, Users } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
@@ -20,7 +20,8 @@ export function TransactionRow({
   detail?: string;
 }) {
   const currency = useCurrency();
-  const { id, receiptId, category, storeName, note, amountCents } = transaction;
+  const { id, receiptId, category, storeName, note, amountCents, totalCents, partnerName } =
+    transaction;
   // Without a store, the category is the title, so don't repeat it below.
   const details = [storeName ? category.name : null, detail, note].filter(Boolean).join(' · ');
 
@@ -50,6 +51,14 @@ export function TransactionRow({
               className="text-muted-foreground"
             />
           ) : null}
+          {partnerName ? (
+            <Icon
+              as={Users}
+              size={14}
+              accessibilityLabel={`Shared with ${partnerName}`}
+              className="text-muted-foreground"
+            />
+          ) : null}
         </View>
         {details ? (
           <Text numberOfLines={1} className="text-sm text-muted-foreground">
@@ -57,9 +66,16 @@ export function TransactionRow({
           </Text>
         ) : null}
       </View>
-      <Text className="font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
-        {formatMoney(amountCents, currency)}
-      </Text>
+      <View className="items-end">
+        <Text className="font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
+          {formatMoney(amountCents, currency)}
+        </Text>
+        {partnerName ? (
+          <Text className="text-sm text-muted-foreground" style={{ fontVariant: ['tabular-nums'] }}>
+            {`of ${formatMoney(totalCents, currency)}`}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

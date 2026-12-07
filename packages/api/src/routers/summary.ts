@@ -18,7 +18,7 @@ export const summaryRouter = createTRPCRouter({
         getBudgets(ctx.db, userId, month),
         ctx.db
           .select({
-            categoryId: transaction.categoryId,
+            categoryId: transactionShare.categoryId,
             date: transaction.date,
             cents: sum(transactionShare.shareCents).mapWith(Number),
           })
@@ -31,7 +31,7 @@ export const summaryRouter = createTRPCRouter({
               isInMonth(month),
             ),
           )
-          .groupBy(transaction.categoryId, transaction.date),
+          .groupBy(transactionShare.categoryId, transaction.date),
       ]);
 
       const spentByDate: Record<string, number> = {};

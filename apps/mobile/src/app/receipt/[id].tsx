@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
+import { LastChange } from '@/components/last-change';
 import { ModalScreen } from '@/components/modal-screen';
+import { PastExpense } from '@/components/past-expense';
 import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { ReceiptForm } from '@/components/receipt-form';
 import { Button } from '@/components/ui/button';
@@ -99,6 +101,9 @@ function UploadedReceipt({ id }: { id: string }) {
   }
 
   const { status, expense, failureMessage } = receipt.data;
+  if (expense && !expense.canEdit) {
+    return <PastExpense expense={expense} items={receipt.data.items} />;
+  }
   const removeError = discard.error ?? deleteExpense.error;
   return (
     <ReceiptForm
@@ -143,6 +148,7 @@ function UploadedReceipt({ id }: { id: string }) {
               {expense ? 'Delete expense' : 'Discard receipt'}
             </Text>
           </Button>
+          {expense ? <LastChange expense={expense} /> : null}
         </View>
       }
     />

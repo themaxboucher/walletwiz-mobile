@@ -18,6 +18,7 @@ import {
 
 import { user } from './auth';
 import { createdAt, updatedAt } from './columns';
+import { household } from './household';
 
 const ownerId = () =>
   text('user_id')
@@ -36,6 +37,9 @@ export const category = pgTable(
     position: integer('position').notNull(),
     // Counts toward the Groceries tab. Stays set when the category is renamed.
     isGroceries: boolean('is_groceries').notNull().default(false),
+    // Set while the category is shared. Each member has their own category with the
+    // same shared id, so names, budgets and history stay personal.
+    sharedId: uuid('shared_id'),
     // Archived categories can't be picked any more but keep their past expenses.
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: createdAt(),
@@ -45,6 +49,7 @@ export const category = pgTable(
     uniqueIndex('category_active_name_idx')
       .on(table.userId, sql`lower(${table.name})`)
       .where(sql`${table.archivedAt} is null`),
+    unique('category_user_shared_unique').on(table.userId, table.sharedId),
   ],
 );
 
@@ -83,10 +88,6 @@ export const store = pgTable(
     name: text('name').notNull(),
     // Lowercased with single spaces, so "Costco" and "costco " are one store.
     normalizedName: text('normalized_name').notNull(),
-    lastCategoryId: uuid('last_category_id').references(() => category.id, {
-      onDelete: 'set null',
-    }),
-    lastUsedAt: timestamp('last_used_at', { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -100,28 +101,32 @@ export const transaction = pgTable(
     paidBy: text('paid_by')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    categoryId: uuid('category_id')
-      .notNull()
-      .references(() => category.id),
+    // Set if it's split between the members of this household.
+    householdId: uuid('household_id').references(() => household.id),
     storeId: uuid('store_id').references(() => store.id, { onDelete: 'set null' }),
     date: date('date').notNull(),
     totalCents: integer('total_cents').notNull(),
     note: text('note'),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    // Who last edited it. Null if nobody has.
+    updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (table) => [
     index('transaction_paid_by_date_idx').on(table.paidBy, table.date),
-    index('transaction_category_id_idx').on(table.categoryId),
+    index('transaction_household_id_idx').on(table.householdId),
     check('transaction_total_positive', sql`${table.totalCents} > 0`),
   ],
 );
 
 /**
- * How much of a transaction counts as each person's spending. A personal
- * expense has one row; a shared one will have two. "What I spent" is always the
- * sum of my share rows, never transaction.total_cents.
+ * How much of a transaction counts as each person's spending, and in which of their
+ * categories. A private expense has one row, a shared one has two. "What I spent" is
+ * always the sum of my share rows, never transaction.total_cents.
  */
 export const transactionShare = pgTable(
   'transaction_share',
@@ -130,11 +135,15 @@ export const transactionShare = pgTable(
       .notNull()
       .references(() => transaction.id, { onDelete: 'cascade' }),
     userId: ownerId(),
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => category.id),
     shareCents: integer('share_cents').notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.transactionId, table.userId] }),
     index('transaction_share_user_id_idx').on(table.userId),
+    index('transaction_share_category_id_idx').on(table.categoryId),
     check('transaction_share_not_negative', sql`${table.shareCents} >= 0`),
   ],
 );

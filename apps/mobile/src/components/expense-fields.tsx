@@ -2,14 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
 import { CalendarDays, NotebookPen, Plus, Store } from 'lucide-react-native';
-import { type ReactNode, useState } from 'react';
+import { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Chip, ChipRow } from '@/components/chip';
 import { DateField } from '@/components/date-field';
 import { ErrorBox } from '@/components/feedback';
-import { RowDivider, RowIcon } from '@/components/list-row';
+import { FieldRow, RowDivider, RowIcon } from '@/components/list-row';
+import { SplitFields, type useSplit } from '@/components/split-fields';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { today } from '@/lib/dates';
@@ -26,9 +27,11 @@ interface InitialFields {
   storeName?: string | null;
   date?: string | null;
   note?: string | null;
+  /** False if your partner paid for this expense, so you can't make it private. */
+  paidByYou?: boolean;
 }
 
-/** State of everything about an expense except its amount. Render it with ExpenseFields. */
+/** State of everything about an expense except its amount and split. Render it with ExpenseFields. */
 export function useExpenseFields(initial: InitialFields = {}) {
   const trpc = useTRPC();
   const categories = useQuery(trpc.category.list.queryOptions());
@@ -40,7 +43,11 @@ export function useExpenseFields(initial: InitialFields = {}) {
   const [note, setNote] = useState(initial.note ?? '');
   const [idsBeforeNew, setIdsBeforeNew] = useState<string[]>();
 
-  const choices = categoryChoices(categories.data ?? [], initial.category);
+  const canBePrivate = initial.paidByYou ?? true;
+  const choices = categoryChoices(
+    (categories.data ?? []).filter(({ isShared }) => isShared || canBePrivate),
+    initial.category,
+  );
 
   // A category created with the New chip is picked as soon as it arrives.
   const created = idsBeforeNew && choices.find(({ id }) => !idsBeforeNew.includes(id));
@@ -68,14 +75,25 @@ export function useExpenseFields(initial: InitialFields = {}) {
       router.push('/category-edit');
     },
     categories,
+    canAddCategory: !!categories.data && canBePrivate,
     categoryChoices: choices,
     storeChoices: matchingStores(stores.data ?? [], storeName),
     knownStore,
   };
 }
 
-export function ExpenseFields({ fields }: { fields: ReturnType<typeof useExpenseFields> }) {
+export function ExpenseFields({
+  fields,
+  split,
+  onSplitOpened,
+}: {
+  fields: ReturnType<typeof useExpenseFields>;
+  split: ReturnType<typeof useSplit>;
+  /** Gets how far down the split is, to scroll to it. */
+  onSplitOpened?: (y: number) => void;
+}) {
   const { categories, knownStore } = fields;
+  const cardY = useRef(0);
   return (
     <>
       {categories.error ? <ErrorBox message={errorMessage(categories.error)} /> : null}
@@ -90,7 +108,7 @@ export function ExpenseFields({ fields }: { fields: ReturnType<typeof useExpense
             onPress={() => fields.pickCategory(category.id)}
           />
         ))}
-        {categories.data ? (
+        {fields.canAddCategory ? (
           <Chip
             label="New"
             leading={<Icon as={Plus} size={16} className="text-muted-foreground" />}
@@ -115,7 +133,15 @@ export function ExpenseFields({ fields }: { fields: ReturnType<typeof useExpense
         </ChipRow>
       ) : null}
 
-      <View className="rounded-2xl bg-card">
+      <View
+        className="rounded-2xl bg-card"
+        onLayout={({ nativeEvent }) => {
+          cardY.current = nativeEvent.layout.y;
+        }}
+      >
+        {split.input ? (
+          <SplitFields split={split} onOpened={() => onSplitOpened?.(cardY.current)} />
+        ) : null}
         <FieldRow icon={<RowIcon icon={Store} />}>
           <RowInput
             value={fields.storeName}
@@ -144,20 +170,16 @@ export function ExpenseFields({ fields }: { fields: ReturnType<typeof useExpense
   );
 }
 
-/** The save button says what's missing instead of just being greyed out. */
-export function saveLabel(hasAmount: boolean, hasCategory: boolean) {
-  if (!hasAmount) return 'Enter an amount';
-  if (!hasCategory) return 'Pick a category';
-  return 'Save';
-}
-
-function FieldRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <View className="h-12 flex-row items-center gap-3 px-4">
-      {icon}
-      {children}
-    </View>
-  );
+/** What keeps the expense from being saved. The save button shows it instead of "Save". */
+export function findProblem(
+  amountCents: number,
+  categoryId: string | undefined,
+  split: ReturnType<typeof useSplit>,
+) {
+  if (amountCents === 0) return 'Enter an amount';
+  if (!categoryId) return 'Pick a category';
+  if (split.isOverTotal) return 'Lower your share';
+  return null;
 }
 
 function RowInput(props: React.ComponentProps<typeof TextInput>) {

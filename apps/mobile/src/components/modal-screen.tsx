@@ -1,12 +1,25 @@
 import { router } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
 /** Page for routes shown with `presentation: 'modal'`: Cancel, a title and the body. */
-export function ModalScreen({ title, children }: { title: string; children: ReactNode }) {
+export function ModalScreen({
+  title,
+  closeLabel = 'Cancel',
+  action,
+  children,
+}: {
+  title: string;
+  closeLabel?: string;
+  /** Link on the right of the title. */
+  action?: { label: string; icon: LucideIcon; onPress: () => void };
+  children: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -19,12 +32,24 @@ export function ModalScreen({ title, children }: { title: string; children: Reac
     >
       <View className="h-11 flex-row items-center px-5">
         <Pressable role="button" hitSlop={12} className="w-20" onPress={() => router.back()}>
-          <Text className="text-[17px] text-primary">Cancel</Text>
+          <Text className="text-[17px] text-primary">{closeLabel}</Text>
         </Pressable>
         <Text numberOfLines={1} className="flex-1 text-center text-[17px] font-semibold">
           {title}
         </Text>
-        <View className="w-20" />
+        <View className="w-20 items-end">
+          {action ? (
+            <Pressable
+              role="button"
+              hitSlop={12}
+              className="flex-row items-center gap-1.5 active:opacity-60"
+              onPress={action.onPress}
+            >
+              <Icon as={action.icon} size={18} className="text-primary" />
+              <Text className="text-[17px] font-semibold text-primary">{action.label}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       {children}
     </View>

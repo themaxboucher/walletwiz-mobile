@@ -18,9 +18,22 @@ export function pressKey(entry: string, key: KeypadKey): string {
   return decimals.length > 2 || entryToCents(next) > MAX_AMOUNT_CENTS ? entry : next;
 }
 
+/**
+ * The entry left in a text field that shows `formatEntry` and was then edited:
+ * "$1,2345" → "12345". Keeps the previous one if the edit isn't an amount.
+ */
+export function editEntry(text: string, previous: string): string {
+  // Some keyboards have a decimal comma instead of a point.
+  const entry = text
+    .replace(/,$/, '.')
+    .replace(/[^\d.-]/g, '')
+    .replace(/^-$/, '');
+  const isAmount = /^-?\d*(\.\d{0,2})?$/.test(entry);
+  return isAmount && Math.abs(entryToCents(entry)) <= MAX_AMOUNT_CENTS ? entry : previous;
+}
+
 export function entryToCents(entry: string): number {
-  const [dollars = '', decimals = ''] = entry.split('.');
-  return Number(dollars) * 100 + Number(decimals.padEnd(2, '0'));
+  return Math.round((Number(entry) || 0) * 100);
 }
 
 export function centsToEntry(cents: number): string {

@@ -1,8 +1,10 @@
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
+import { ReceiptText } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { formatMoney } from '@/lib/format';
 import { useCurrency } from '@/lib/use-currency';
@@ -18,7 +20,7 @@ export function TransactionRow({
   detail?: string;
 }) {
   const currency = useCurrency();
-  const { category, storeName, note, amountCents } = transaction;
+  const { id, receiptId, category, storeName, note, amountCents } = transaction;
   // Without a store, the category is the title, so don't repeat it below.
   const details = [storeName ? category.name : null, detail, note].filter(Boolean).join(' · ');
 
@@ -26,13 +28,29 @@ export function TransactionRow({
     <Pressable
       role="button"
       className="min-h-[64px] flex-row items-center gap-3 px-4 py-2.5 active:opacity-60"
-      onPress={() => router.push({ pathname: '/expense/[id]', params: { id: transaction.id } })}
+      onPress={() =>
+        router.push(
+          receiptId
+            ? { pathname: '/receipt/[id]', params: { id: receiptId } }
+            : { pathname: '/expense/[id]', params: { id } },
+        )
+      }
     >
       <CategoryBadge category={category} />
       <View className="flex-1">
-        <Text numberOfLines={1} className="font-medium">
-          {storeName ?? category.name}
-        </Text>
+        <View className="flex-row items-center gap-1.5">
+          <Text numberOfLines={1} className="shrink font-medium">
+            {storeName ?? category.name}
+          </Text>
+          {receiptId ? (
+            <Icon
+              as={ReceiptText}
+              size={14}
+              accessibilityLabel="Has a receipt"
+              className="text-muted-foreground"
+            />
+          ) : null}
+        </View>
         {details ? (
           <Text numberOfLines={1} className="text-sm text-muted-foreground">
             {details}

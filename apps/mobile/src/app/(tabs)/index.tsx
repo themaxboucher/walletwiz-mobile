@@ -8,6 +8,7 @@ import { Pressable, View } from 'react-native';
 import { budgetStatus, CategoryBudgetRow } from '@/components/budget-meter';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
+import { PendingReceipts } from '@/components/pending-receipts';
 import { Screen, SectionHeader } from '@/components/screen';
 import { SpendingChart } from '@/components/spending-chart';
 import { TransactionRow } from '@/components/transaction-row';
@@ -46,6 +47,9 @@ export default function HomeScreen() {
           </Text>
         </View>
       </View>
+
+      {/* Outside the loaded part below, because queued receipts also show offline. */}
+      <PendingReceipts />
 
       {summary.data && recent.data ? (
         <>

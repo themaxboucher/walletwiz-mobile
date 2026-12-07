@@ -41,7 +41,7 @@ function isRejectedRequest(error: unknown) {
 // Refetch stale data when the app returns to the foreground.
 AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
 
-const trpcClient = createTRPCClient<AppRouter>({
+export const trpcClient = createTRPCClient<AppRouter>({
   links: [
     loggerLink({
       enabled: (op) => __DEV__ && op.direction === 'down' && op.result instanceof Error,

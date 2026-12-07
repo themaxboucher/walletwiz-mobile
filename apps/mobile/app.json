@@ -41,7 +41,15 @@
           }
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "WalletWiz uses the camera to photograph your receipts.",
+          "photosPermission": "WalletWiz lets you pick photos of receipts you already have.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

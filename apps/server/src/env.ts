@@ -16,6 +16,12 @@ const schema = z.object({
   APPLE_CLIENT_ID: optional,
   APPLE_CLIENT_SECRET: optional,
   APPLE_APP_BUNDLE_IDENTIFIER: optional,
+  OPENROUTER_API_KEY: optional,
+  OPENROUTER_MODEL: optional.transform((model) => model ?? 'anthropic/claude-sonnet-5.5'),
+  BLOB_READ_WRITE_TOKEN: optional,
+  // Both set by Vercel: the connected Blob store, and "1" when running there.
+  BLOB_STORE_ID: optional,
+  VERCEL: optional,
 });
 
 export const env = schema.parse(process.env);

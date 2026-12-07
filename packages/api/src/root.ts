@@ -1,5 +1,6 @@
 import { budgetRouter } from './routers/budget';
 import { categoryRouter } from './routers/category';
+import { receiptRouter } from './routers/receipt';
 import { storeRouter } from './routers/store';
 import { summaryRouter } from './routers/summary';
 import { transactionRouter } from './routers/transaction';
@@ -14,6 +15,7 @@ export const appRouter = createTRPCRouter({
   category: categoryRouter,
   store: storeRouter,
   transaction: transactionRouter,
+  receipt: receiptRouter,
   budget: budgetRouter,
   summary: summaryRouter,
 });

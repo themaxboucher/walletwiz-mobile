@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { authClient } from '@/lib/auth-client';
+import { startReceiptQueue } from '@/lib/receipt-queue';
 import { NAV_THEME } from '@/lib/theme';
 import { ApiProvider } from '@/lib/trpc';
 import { useThemeColors } from '@/lib/use-theme-colors';
@@ -26,11 +27,14 @@ export default function RootLayout() {
     }
   }, [isPending]);
 
+  const userId = session?.user.id;
+  useEffect(() => (userId ? startReceiptQueue(userId) : undefined), [userId]);
+
   if (isPending) {
     return null;
   }
 
-  const isSignedIn = !!session?.user;
+  const isSignedIn = !!userId;
 
   // Screens that slide in from the side with a title and back button.
   const pushed = {
@@ -54,6 +58,12 @@ export default function RootLayout() {
               <Stack.Screen name="categories" options={{ ...pushed, title: 'Categories' }} />
               <Stack.Screen name="add" options={{ presentation: 'modal' }} />
               <Stack.Screen name="expense/[id]" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
+              <Stack.Screen
+                name="receipt/[id]"
+                // Scrolling back up a long receipt shouldn't swipe it away with your edits.
+                options={{ presentation: 'modal', gestureEnabled: false }}
+              />
               <Stack.Screen name="budget-edit" options={{ presentation: 'modal' }} />
               <Stack.Screen name="category-edit" options={{ presentation: 'modal' }} />
             </Stack.Protected>

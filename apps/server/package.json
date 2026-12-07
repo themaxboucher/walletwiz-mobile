@@ -11,9 +11,11 @@
   },
   "dependencies": {
     "@trpc/server": "catalog:",
+    "@vercel/blob": "^2.9.0",
     "@walletwiz/api": "workspace:*",
     "@walletwiz/auth": "workspace:*",
     "@walletwiz/db": "workspace:*",
+    "@walletwiz/validators": "workspace:*",
     "better-auth": "catalog:",
     "next": "^16.5.0",
     "react": "catalog:",

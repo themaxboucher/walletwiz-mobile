@@ -4,12 +4,19 @@ import { db } from '@walletwiz/db/client';
 import superjson from 'superjson';
 import { z, ZodError } from 'zod';
 
-export async function createTRPCContext(opts: { headers: Headers; auth: Auth }) {
+import type { ReceiptService } from './receipts/service';
+
+export async function createTRPCContext(opts: {
+  headers: Headers;
+  auth: Auth;
+  receipts: ReceiptService;
+}) {
   const session = await opts.auth.api.getSession({ headers: opts.headers });
   const socialProviders = opts.auth.options.socialProviders ?? {};
   return {
     db,
     session,
+    receipts: opts.receipts,
     authProviders: { google: !!socialProviders.google, apple: !!socialProviders.apple },
   };
 }

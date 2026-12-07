@@ -1,25 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  ChevronLeft,
-  ChevronRight,
-  type LucideIcon,
-  ReceiptText,
-  Search,
-} from 'lucide-react-native';
+import { ReceiptText, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, SectionList, TextInput, View } from 'react-native';
+import { SectionList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Chip, ChipRow } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
+import { MonthSwitcher } from '@/components/month-switcher';
 import { ScreenTitle } from '@/components/screen';
 import { type Transaction, TransactionRow } from '@/components/transaction-row';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { addMonths, currentMonth, monthAndYear, monthName, relativeDay } from '@/lib/dates';
+import { currentMonth, monthName, relativeDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
@@ -132,48 +127,6 @@ export default function TransactionsScreen() {
         </View>
       )}
     />
-  );
-}
-
-function MonthSwitcher({ month }: { month: string }) {
-  return (
-    <View className="flex-row items-center justify-between rounded-2xl bg-card p-1.5">
-      <MonthButton icon={ChevronLeft} label="Previous month" target={addMonths(month, -1)} />
-      <Text className="font-semibold">{monthAndYear(month)}</Text>
-      <MonthButton
-        icon={ChevronRight}
-        label="Next month"
-        target={addMonths(month, 1)}
-        disabled={month >= currentMonth()}
-      />
-    </View>
-  );
-}
-
-function MonthButton({
-  icon,
-  label,
-  target,
-  disabled = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  target: string;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      role="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      className={cn(
-        'size-10 items-center justify-center rounded-xl active:bg-muted',
-        disabled && 'opacity-25',
-      )}
-      onPress={() => router.setParams({ month: target })}
-    >
-      <Icon as={icon} size={20} />
-    </Pressable>
   );
 }
 

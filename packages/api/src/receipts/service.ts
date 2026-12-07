@@ -1,9 +1,8 @@
 import { and, desc, eq, isNull, lt, or } from '@walletwiz/db';
 import { db } from '@walletwiz/db/client';
-import { category, receipt, receiptItem, store } from '@walletwiz/db/schema';
-import type { ReceiptItemInput } from '@walletwiz/validators';
+import { category, receipt, store } from '@walletwiz/db/schema';
 
-import type { DatabaseSession } from '../lib/expenses';
+import { replaceItems, reuseSavedNames } from './items';
 import {
   type OpenRouterConfig,
   READ_TIMEOUT_MS,
@@ -135,11 +134,12 @@ export function createReceiptService({
         return;
       }
       const suggested = categories.find(({ name }) => name === reading.categoryName);
-      await saveReading(id, reading, {
-        model,
-        rawOutput,
-        suggestedCategoryId: suggested?.id ?? null,
-      });
+      const items = await reuseSavedNames(db, found.userId, reading.items);
+      await saveReading(
+        id,
+        { ...reading, items },
+        { model, rawOutput, suggestedCategoryId: suggested?.id ?? null },
+      );
     } catch (error) {
       console.error(`Reading receipt ${id} failed:`, error);
       await fail(id, 'We couldn’t read this receipt.');
@@ -159,19 +159,6 @@ export function isStuck({
 
 function stuckBefore() {
   return new Date(Date.now() - READ_TIMEOUT_MS - 60_000);
-}
-
-export async function replaceItems(
-  db: DatabaseSession,
-  receiptId: string,
-  items: ReceiptItemInput[],
-) {
-  await db.delete(receiptItem).where(eq(receiptItem.receiptId, receiptId));
-  if (items.length > 0) {
-    await db
-      .insert(receiptItem)
-      .values(items.map((item, position) => ({ ...item, receiptId, position })));
-  }
 }
 
 // Both only touch receipts still being read, so a late answer can't overwrite

@@ -1,4 +1,4 @@
-import { and, eq, gte, lt } from '@walletwiz/db';
+import { eq } from '@walletwiz/db';
 import { transaction } from '@walletwiz/db/schema';
 import { monthSchema, transactionInputSchema } from '@walletwiz/validators';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import {
   throwExpenseNotFound,
   updateExpense,
 } from '../lib/expenses';
-import { firstDay, firstDayOfNextMonth } from '../lib/months';
+import { isInMonth } from '../lib/months';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const transactionRouter = createTRPCRouter({
@@ -18,14 +18,7 @@ export const transactionRouter = createTRPCRouter({
   list: protectedProcedure
     .input(z.object({ month: monthSchema }))
     .query(({ ctx, input: { month } }) =>
-      selectExpenses(
-        ctx.db,
-        ctx.session.user.id,
-        and(
-          gte(transaction.date, firstDay(month)),
-          lt(transaction.date, firstDayOfNextMonth(month)),
-        ),
-      ),
+      selectExpenses(ctx.db, ctx.session.user.id, isInMonth(month)),
     ),
 
   recent: protectedProcedure.query(({ ctx }) =>

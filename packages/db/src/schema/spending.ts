@@ -2,6 +2,7 @@
 // not timestamps, so an expense never changes month with the timezone.
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   index,
@@ -33,6 +34,8 @@ export const category = pgTable(
     icon: text('icon').notNull(),
     color: text('color').notNull(),
     position: integer('position').notNull(),
+    // Counts toward the Groceries tab. Stays set when the category is renamed.
+    isGroceries: boolean('is_groceries').notNull().default(false),
     // Archived categories can't be picked any more but keep their past expenses.
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: createdAt(),

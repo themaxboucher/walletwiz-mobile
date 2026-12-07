@@ -1,11 +1,12 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, ne, sql } from '@walletwiz/db';
+import { and, asc, desc, eq, ne } from '@walletwiz/db';
 import { receipt, receiptItem, transaction } from '@walletwiz/db/schema';
-import { type ItemSubCategory, saveReceiptSchema } from '@walletwiz/validators';
+import { saveReceiptSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { createExpense, selectExpenses, updateExpense } from '../lib/expenses';
-import { isStuck, replaceItems } from '../receipts/service';
+import { itemSubCategory, replaceItems } from '../receipts/items';
+import { isStuck } from '../receipts/service';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 const byId = z.object({ id: z.uuid() });
@@ -43,8 +44,7 @@ export const receiptRouter = createTRPCRouter({
         .select({
           rawName: receiptItem.rawName,
           name: receiptItem.name,
-          // Only validated values are ever stored.
-          subCategory: sql<ItemSubCategory>`${receiptItem.subCategory}`,
+          subCategory: itemSubCategory,
           quantity: receiptItem.quantity,
           totalCents: receiptItem.totalCents,
           discountCents: receiptItem.discountCents,

@@ -1,10 +1,10 @@
-import { and, eq, gte, inArray, isNull, lt, sum } from '@walletwiz/db';
+import { and, eq, inArray, isNull, sum } from '@walletwiz/db';
 import { category, transaction, transactionShare } from '@walletwiz/db/schema';
 import { monthSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { getBudgets } from '../lib/budgets';
-import { firstDay, firstDayOfNextMonth } from '../lib/months';
+import { isInMonth } from '../lib/months';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const summaryRouter = createTRPCRouter({
@@ -28,8 +28,7 @@ export const summaryRouter = createTRPCRouter({
             and(
               eq(transactionShare.userId, userId),
               isNull(transaction.deletedAt),
-              gte(transaction.date, firstDay(month)),
-              lt(transaction.date, firstDayOfNextMonth(month)),
+              isInMonth(month),
             ),
           )
           .groupBy(transaction.categoryId, transaction.date),

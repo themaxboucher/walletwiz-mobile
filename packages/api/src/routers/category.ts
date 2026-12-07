@@ -46,7 +46,12 @@ export const categoryRouter = createTRPCRouter({
       .where(eq(category.userId, userId));
     const [created] = await ctx.db
       .insert(category)
-      .values({ ...input, userId, position: (last?.position ?? 0) + 1 })
+      .values({
+        ...input,
+        userId,
+        position: (last?.position ?? 0) + 1,
+        isGroceries: isGroceriesName(input.name),
+      })
       .returning({ id: category.id });
     return { id: created!.id };
   }),
@@ -57,7 +62,11 @@ export const categoryRouter = createTRPCRouter({
       const userId = ctx.session.user.id;
       await assertOwnsCategory(ctx.db, userId, id);
       await assertNameIsFree(ctx.db, userId, values.name, id);
-      await ctx.db.update(category).set(values).where(eq(category.id, id));
+      await ctx.db
+        .update(category)
+        // Renaming a category to Groceries marks it; renaming it away keeps the mark.
+        .set(isGroceriesName(values.name) ? { ...values, isGroceries: true } : values)
+        .where(eq(category.id, id));
     }),
 
   /** Hides a category and drops its budget from `month` on. Past months don't change. */
@@ -106,9 +115,20 @@ async function addDefaultsIfNew(db: Database, userId: string) {
   }
   await db
     .insert(category)
-    .values(DEFAULT_CATEGORIES.map((values, position) => ({ ...values, userId, position })))
+    .values(
+      DEFAULT_CATEGORIES.map((values, position) => ({
+        ...values,
+        userId,
+        position,
+        isGroceries: isGroceriesName(values.name),
+      })),
+    )
     // Two first requests can arrive together; the unique name index keeps one set.
     .onConflictDoNothing();
+}
+
+function isGroceriesName(name: string) {
+  return name.toLowerCase() === 'groceries';
 }
 
 function hasName(userId: string, name: string) {

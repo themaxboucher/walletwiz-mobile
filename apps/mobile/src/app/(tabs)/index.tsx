@@ -3,11 +3,12 @@ import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
 import { CircleAlert, ReceiptText } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { budgetStatus, CategoryBudgetRow } from '@/components/budget-meter';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
+import { ShowMoreRow } from '@/components/list-row';
 import { PendingReceipts } from '@/components/pending-receipts';
 import { Screen, SectionHeader } from '@/components/screen';
 import { SpendingChart } from '@/components/spending-chart';
@@ -180,13 +181,7 @@ function CategoriesSection({
           />
         ))}
         {hiddenCount > 0 ? (
-          <Pressable
-            role="button"
-            className="h-12 items-center justify-center active:opacity-60"
-            onPress={() => setShowAll(true)}
-          >
-            <Text className="font-semibold text-primary">{`Show ${hiddenCount} more`}</Text>
-          </Pressable>
+          <ShowMoreRow count={hiddenCount} onPress={() => setShowAll(true)} />
         ) : null}
       </View>
     </View>

@@ -42,6 +42,19 @@ export function RowIcon({ icon }: { icon: LucideIcon }) {
   );
 }
 
+/** Last row of a shortened list. */
+export function ShowMoreRow({ count, onPress }: { count: number; onPress: () => void }) {
+  return (
+    <Pressable
+      role="button"
+      className="h-12 items-center justify-center active:opacity-60"
+      onPress={onPress}
+    >
+      <Text className="font-semibold text-primary">{`Show ${count} more`}</Text>
+    </Pressable>
+  );
+}
+
 /** Line between rows, starting under the label. */
 export function RowDivider() {
   return <View className="ml-14 h-px bg-border" />;

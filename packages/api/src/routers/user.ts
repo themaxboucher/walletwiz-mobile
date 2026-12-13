@@ -1,6 +1,7 @@
 import { eq } from '@walletwiz/db';
-import { user } from '@walletwiz/db/schema';
+import { pushToken, user } from '@walletwiz/db/schema';
 import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
@@ -24,4 +25,26 @@ export const userRouter = createTRPCRouter({
     }
     return me;
   }),
+
+  /** Sends your notifications to this phone until it signs out. */
+  setPushToken: protectedProcedure
+    .input(
+      z.object({
+        token: z
+          .string()
+          .max(200)
+          .regex(/^Expo(nent)?PushToken\[.+\]$/),
+      }),
+    )
+    .mutation(async ({ ctx, input: { token } }) => {
+      const sessionId = ctx.session.session.id;
+      await ctx.db.transaction(async (tx) => {
+        // Someone else may have been signed in on this phone before.
+        await tx.delete(pushToken).where(eq(pushToken.token, token));
+        await tx
+          .insert(pushToken)
+          .values({ sessionId, token })
+          .onConflictDoUpdate({ target: pushToken.sessionId, set: { token } });
+      });
+    }),
 });

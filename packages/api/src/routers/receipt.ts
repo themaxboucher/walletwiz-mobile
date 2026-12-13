@@ -5,6 +5,7 @@ import { saveReceiptSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { createExpense, selectExpenses, updateExpense } from '../lib/expenses';
+import { notifyAboutExpense } from '../notifications/expense';
 import { isVisibleReceipt } from '../receipts/access';
 import { itemSubCategory, replaceItems } from '../receipts/items';
 import { isStuck } from '../receipts/service';
@@ -87,7 +88,7 @@ export const receiptRouter = createTRPCRouter({
     .input(saveReceiptSchema)
     .mutation(async ({ ctx, input: { id, items, ...expense } }) => {
       const userId = ctx.session.user.id;
-      await ctx.db.transaction(async (tx) => {
+      const saved = await ctx.db.transaction(async (tx) => {
         // Locked, so two taps on Save can't create two expenses. Whether you can see it
         // depends on its expense, so that's checked after waiting for the lock.
         await tx.select({ id: receipt.id }).from(receipt).where(eq(receipt.id, id)).for('update');
@@ -98,17 +99,16 @@ export const receiptRouter = createTRPCRouter({
         if (!found) {
           throwNotFound();
         }
-        if (found.transactionId) {
-          await updateExpense(tx, userId, found.transactionId, expense);
-        } else {
-          const transactionId = await createExpense(tx, userId, expense);
-          await tx
-            .update(receipt)
-            .set({ status: 'saved', transactionId })
-            .where(eq(receipt.id, id));
-        }
         await replaceItems(tx, id, items);
+        if (found.transactionId) {
+          const isNewToPartner = await updateExpense(tx, userId, found.transactionId, expense);
+          return { id: found.transactionId, isNewToPartner };
+        }
+        const transactionId = await createExpense(tx, userId, expense);
+        await tx.update(receipt).set({ status: 'saved', transactionId }).where(eq(receipt.id, id));
+        return { id: transactionId, isNewToPartner: true };
       });
+      ctx.runInBackground(() => notifyAboutExpense(ctx.db, { ...saved, changedBy: userId }));
     }),
 
   retry: protectedProcedure

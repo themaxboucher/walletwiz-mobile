@@ -3,6 +3,7 @@ import { db } from '@walletwiz/db/client';
 import { category, receipt } from '@walletwiz/db/schema';
 
 import { listStores } from '../lib/stores';
+import { notifyAboutReceipt } from '../notifications/receipt';
 import { isVisibleReceipt } from './access';
 import { replaceItems, reuseSavedNames } from './items';
 import {
@@ -53,7 +54,7 @@ export function createReceiptService({
       .onConflictDoNothing()
       .returning({ id: receipt.id });
     if (created.length > 0) {
-      runInBackground(() => read(id));
+      runInBackground(() => readAndNotify(id));
     }
   }
 
@@ -74,7 +75,7 @@ export function createReceiptService({
       )
       .returning({ id: receipt.id });
     if (restarted.length > 0) {
-      runInBackground(() => read(id));
+      runInBackground(() => readAndNotify(id));
     }
   }
 
@@ -97,6 +98,11 @@ export function createReceiptService({
       .limit(1);
     const key = found?.pageKeys[page];
     return key ? storage.get(key) : null;
+  }
+
+  async function readAndNotify(id: string) {
+    await read(id);
+    await notifyAboutReceipt(db, id);
   }
 
   async function read(id: string) {

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { ChartPie, Coins, LogOut, Shapes, SunMoon, Users } from 'lucide-react-native';
+import { Bell, ChartPie, Coins, LogOut, Shapes, SunMoon, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -12,12 +12,14 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
 import { firstName, initials } from '@/lib/format';
+import { useNotificationSetting } from '@/lib/notifications';
 import { queryClient, useTRPC } from '@/lib/trpc';
 
 export default function SettingsScreen() {
   const trpc = useTRPC();
   const me = useQuery(trpc.user.me.queryOptions());
   const household = useQuery(trpc.household.current.queryOptions());
+  const notifications = useNotificationSetting();
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
@@ -70,6 +72,13 @@ export default function SettingsScreen() {
       <View className="gap-3">
         <SectionTitle>Preferences</SectionTitle>
         <View className="rounded-2xl bg-card">
+          <ListRow
+            leading={<RowIcon icon={Bell} />}
+            label="Notifications"
+            value={notifications.isOn ? 'On' : 'Off'}
+            onPress={notifications.change}
+          />
+          <RowDivider />
           <ListRow
             leading={<RowIcon icon={Coins} />}
             label="Currency"

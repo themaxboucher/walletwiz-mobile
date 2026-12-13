@@ -10,7 +10,10 @@
     "ios": {
       "bundleIdentifier": "com.walletwiz.app",
       "supportsTablet": false,
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.walletwiz.app",
@@ -41,6 +44,7 @@
           }
         }
       ],
+      "expo-notifications",
       "@react-native-community/datetimepicker",
       [
         "expo-image-picker",

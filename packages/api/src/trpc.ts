@@ -10,6 +10,8 @@ export async function createTRPCContext(opts: {
   headers: Headers;
   auth: Auth;
   receipts: ReceiptService;
+  /** Runs work after the response has been sent. */
+  runInBackground: (work: () => Promise<void>) => void;
 }) {
   const session = await opts.auth.api.getSession({ headers: opts.headers });
   const socialProviders = opts.auth.options.socialProviders ?? {};
@@ -17,6 +19,7 @@ export async function createTRPCContext(opts: {
     db,
     session,
     receipts: opts.receipts,
+    runInBackground: opts.runInBackground,
     authProviders: { google: !!socialProviders.google, apple: !!socialProviders.apple },
   };
 }

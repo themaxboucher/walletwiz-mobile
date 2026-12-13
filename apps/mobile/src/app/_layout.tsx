@@ -8,12 +8,17 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { authClient } from '@/lib/auth-client';
+import { startNotifications, useTappedNotification } from '@/lib/notifications';
 import { startReceiptQueue } from '@/lib/receipt-queue';
 import { NAV_THEME } from '@/lib/theme';
 import { ApiProvider } from '@/lib/trpc';
 import { useThemeColors } from '@/lib/use-theme-colors';
 
 export { ErrorBoundary } from 'expo-router';
+
+// Puts Home under a screen that a notification or invite link opens the app on, so
+// there's something to go back to.
+export const unstable_settings = { anchor: '(tabs)' };
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,6 +34,8 @@ export default function RootLayout() {
 
   const userId = session?.user.id;
   useEffect(() => (userId ? startReceiptQueue(userId) : undefined), [userId]);
+  useEffect(() => (userId ? startNotifications() : undefined), [userId]);
+  useTappedNotification(!!userId);
 
   if (isPending) {
     return null;

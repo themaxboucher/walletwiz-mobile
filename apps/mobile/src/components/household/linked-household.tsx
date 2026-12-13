@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { BalanceCard } from '@/components/balance-card';
@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { fullDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { firstName, formatMoney } from '@/lib/format';
+import { askForNotifications } from '@/lib/notifications';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
 import { useThemeColors } from '@/lib/use-theme-colors';
@@ -23,6 +24,11 @@ type Household = NonNullable<RouterOutputs['household']['current']>;
 const LATEST_PAYMENTS = 5;
 
 export function LinkedHousehold({ household }: { household: Household }) {
+  // To hear when your partner adds an expense.
+  useEffect(() => {
+    askForNotifications();
+  }, []);
+
   const partner = firstName(household.partnerName);
   return (
     <>

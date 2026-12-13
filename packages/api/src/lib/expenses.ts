@@ -82,7 +82,7 @@ export async function createExpense(db: DatabaseSession, userId: string, input: 
   return id;
 }
 
-/** Call inside a database transaction. */
+/** Call inside a database transaction. Returns whether it became shared with the partner. */
 export async function updateExpense(
   db: DatabaseSession,
   userId: string,
@@ -100,6 +100,7 @@ export async function updateExpense(
   await db
     .insert(transactionShare)
     .values(shares.map((share) => ({ ...share, transactionId: id })));
+  return current.partnerCategoryId === null && shares.length > 1;
 }
 
 /** Call inside a database transaction. */

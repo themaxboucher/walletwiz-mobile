@@ -14,6 +14,7 @@ import { centsToEntry, entryToCents } from '@/lib/amount-entry';
 import type { CategoryLook } from '@/lib/categories';
 import { currentMonth, monthName } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { askForNotifications } from '@/lib/notifications';
 import { useTRPC } from '@/lib/trpc';
 
 /** Edits one category's budget, or the overall monthly budget without `categoryId`. */
@@ -68,7 +69,14 @@ function BudgetForm({
   // refreshes while the sheet is closing.
   const [hadBudget] = useState(currentCents !== null);
   const setBudget = useMutation(
-    trpc.budget.set.mutationOptions({ onSuccess: () => router.back() }),
+    trpc.budget.set.mutationOptions({
+      onSuccess: (_, { amountCents }) => {
+        router.back();
+        if (amountCents !== null) {
+          askForNotifications(); // To hear when the budget is almost used up.
+        }
+      },
+    }),
   );
 
   const amountCents = entryToCents(entry);

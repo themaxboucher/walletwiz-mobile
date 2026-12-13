@@ -1,3 +1,4 @@
+import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
@@ -10,6 +11,11 @@ function createDb() {
   }
   // node-postgres works with local Postgres and with Neon's pooled connection string.
   const pool = new Pool({ connectionString, max: 10 });
+  // Neon closes idle connections when it goes to sleep. Without a listener, that
+  // error would crash the server; the pool replaces the connection by itself.
+  pool.on('error', (error) => console.warn('Lost an idle database connection:', error.message));
+  // Closes idle connections before Vercel pauses the server. Does nothing elsewhere.
+  attachDatabasePool(pool);
   return drizzle({ client: pool, schema });
 }
 

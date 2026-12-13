@@ -12,6 +12,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { askForNotifications } from '@/lib/notifications';
 import { shrinkPhoto } from '@/lib/receipt-photos';
 import { queueReceipt } from '@/lib/receipt-queue';
 import { useThemeColors } from '@/lib/use-theme-colors';
@@ -75,6 +76,7 @@ export default function ScanScreen() {
     try {
       const id = await queueReceipt(photoUris);
       router.replace({ pathname: '/receipt/[id]', params: { id } });
+      askForNotifications(); // To hear when it has been read.
     } catch {
       setProblem('The photos couldn’t be saved. Check that your phone has free space.');
       setIsSubmitting(false);

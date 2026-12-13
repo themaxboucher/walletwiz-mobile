@@ -9,6 +9,17 @@ export function isInMonth(month: string) {
   );
 }
 
+/**
+ * Whether it's the month 'YYYY-MM' somewhere in the world right now. The server doesn't
+ * know the user's timezone, so for a few hours both the old and the new month count.
+ */
+export function isCurrentMonth(month: string, now = Date.now()) {
+  const hour = 60 * 60 * 1000;
+  return [now - 12 * hour, now + 14 * hour].some((time) =>
+    new Date(time).toISOString().startsWith(month),
+  );
+}
+
 /** 'YYYY-MM' → its first day, 'YYYY-MM-01'. */
 export function firstDay(month: string): string {
   return `${month}-01`;

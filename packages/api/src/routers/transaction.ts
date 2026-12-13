@@ -11,6 +11,7 @@ import {
   updateExpense,
 } from '../lib/expenses';
 import { isInMonth } from '../lib/months';
+import { notifyAboutExpense } from '../notifications/expense';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const transactionRouter = createTRPCRouter({
@@ -31,14 +32,24 @@ export const transactionRouter = createTRPCRouter({
   }),
 
   create: protectedProcedure.input(transactionInputSchema).mutation(async ({ ctx, input }) => {
-    const id = await ctx.db.transaction((tx) => createExpense(tx, ctx.session.user.id, input));
+    const userId = ctx.session.user.id;
+    const id = await ctx.db.transaction((tx) => createExpense(tx, userId, input));
+    ctx.runInBackground(() =>
+      notifyAboutExpense(ctx.db, { id, changedBy: userId, isNewToPartner: true }),
+    );
     return { id };
   }),
 
   update: protectedProcedure
     .input(transactionInputSchema.extend({ id: z.uuid() }))
     .mutation(async ({ ctx, input: { id, ...expense } }) => {
-      await ctx.db.transaction((tx) => updateExpense(tx, ctx.session.user.id, id, expense));
+      const userId = ctx.session.user.id;
+      const isNewToPartner = await ctx.db.transaction((tx) =>
+        updateExpense(tx, userId, id, expense),
+      );
+      ctx.runInBackground(() =>
+        notifyAboutExpense(ctx.db, { id, changedBy: userId, isNewToPartner }),
+      );
     }),
 
   delete: protectedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {

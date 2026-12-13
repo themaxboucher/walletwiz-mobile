@@ -7,6 +7,9 @@ import { AppState, Linking } from 'react-native';
 
 import { queryClient, trpcClient } from './trpc';
 
+/** False in builds for a free Apple account (see app.config.ts), which can't receive any. */
+export const canNotify = Constants.expoConfig?.extra?.pushNotifications !== false;
+
 /** True while signed in on a phone the server can't send notifications to yet. */
 let needsRegistering = false;
 
@@ -25,6 +28,9 @@ Notifications.setNotificationHandler({
 
 /** Call when someone signs in. Registers this phone, now or once it's allowed to. */
 export function startNotifications() {
+  if (!canNotify) {
+    return () => {};
+  }
   needsRegistering = true;
   registerPhone();
 
@@ -68,6 +74,9 @@ export function useTappedNotification(isSignedIn: boolean) {
  * so call this when there's something to be notified about, not at the first launch.
  */
 export async function askForNotifications() {
+  if (!canNotify) {
+    return;
+  }
   const { status } = await Notifications.getPermissionsAsync();
   if (status === 'undetermined') {
     await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true } });

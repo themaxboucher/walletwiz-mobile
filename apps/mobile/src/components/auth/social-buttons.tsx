@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 
@@ -20,7 +21,9 @@ export function SocialButtons({ onError }: { onError: (message: string) => void 
   const providers = useQuery(trpc.authProviders.queryOptions());
   const appleAvailable = useAppleSignInAvailable();
 
-  const showApple = providers.data?.apple && appleAvailable;
+  // Off in builds for a free Apple account (see app.config.ts).
+  const showApple =
+    providers.data?.apple && appleAvailable && Constants.expoConfig?.ios?.usesAppleSignIn;
   const showGoogle = providers.data?.google;
   if (!showApple && !showGoogle) {
     return null;

@@ -12,7 +12,7 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
 import { firstName, initials } from '@/lib/format';
-import { useNotificationSetting } from '@/lib/notifications';
+import { canNotify, useNotificationSetting } from '@/lib/notifications';
 import { queryClient, useTRPC } from '@/lib/trpc';
 
 export default function SettingsScreen() {
@@ -72,13 +72,17 @@ export default function SettingsScreen() {
       <View className="gap-3">
         <SectionTitle>Preferences</SectionTitle>
         <View className="rounded-2xl bg-card">
-          <ListRow
-            leading={<RowIcon icon={Bell} />}
-            label="Notifications"
-            value={notifications.isOn ? 'On' : 'Off'}
-            onPress={notifications.change}
-          />
-          <RowDivider />
+          {canNotify ? (
+            <>
+              <ListRow
+                leading={<RowIcon icon={Bell} />}
+                label="Notifications"
+                value={notifications.isOn ? 'On' : 'Off'}
+                onPress={notifications.change}
+              />
+              <RowDivider />
+            </>
+          ) : null}
           <ListRow
             leading={<RowIcon icon={Coins} />}
             label="Currency"

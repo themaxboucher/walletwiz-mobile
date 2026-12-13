@@ -69,3 +69,43 @@ Then check on your phones what can't be tested in the simulator: allow notificat
 - **App:** run the command from step 3. The build number goes up by itself.
 
 Release the server first, and keep it working with the version that's still on your phones. A TestFlight build stops working after 90 days.
+
+## Without a paid Apple account
+
+A free Apple account can't use TestFlight, but it can put the app on your own phones straight from your Mac. That build leaves out push notifications and Sign in with Apple, which Apple only allows for paid accounts, and it uses its own bundle ID (see `apps/mobile/app.config.ts`). It stops opening after 7 days, and then you install it again the same way. Your data is on the server, so nothing is lost.
+
+You need Xcode, signed in with your Apple Account under **Xcode → Settings → Accounts**, and the iOS platform installed under **Xcode → Settings → Components**.
+
+### The first time on a phone
+
+1. Connect the phone with a cable, unlock it, and tap **Trust**.
+2. On the phone, turn on **Settings → Privacy & Security → Developer Mode**. The phone restarts.
+3. After installing (below), go to **Settings → General → VPN & Device Management**, tap your Apple Account under Developer App, then **Trust**.
+
+### Build and install
+
+Run these from `apps/mobile`, with the phone connected and unlocked. Replace `<server URL>` with the server's production address, such as `https://your-project.vercel.app`.
+
+```bash
+export LANG=en_US.UTF-8 FREE_APPLE_ACCOUNT=1 EXPO_PUBLIC_API_URL=<server URL>
+```
+
+```bash
+npx expo prebuild --platform ios --clean
+```
+
+```bash
+xcrun devicectl list devices
+```
+
+That lists the phone; you need its hardware UDID for the next command, which `xcrun devicectl device info details --device <identifier>` shows as `udid`. Your team ID is the one next to "(Personal Team)" in Xcode's Accounts settings.
+
+```bash
+xcodebuild -workspace ios/WalletWiz.xcworkspace -scheme WalletWiz -configuration Release -destination "id=<udid>" -derivedDataPath build -allowProvisioningUpdates DEVELOPMENT_TEAM=<team ID> CODE_SIGN_STYLE=Automatic build
+```
+
+```bash
+xcrun devicectl device install app --device <identifier> build/Build/Products/Release-iphoneos/WalletWiz.app
+```
+
+Keep `FREE_APPLE_ACCOUNT` unset for EAS and TestFlight builds. If `git status` shows the `ios` and `android` scripts in `package.json` changed afterward, that was prebuild: change them back.

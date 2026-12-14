@@ -1,42 +1,43 @@
 import type { ItemSubCategory } from '@walletwiz/validators';
 import {
-  Baby,
-  Beef,
-  Carrot,
-  Cookie,
-  Croissant,
-  CupSoda,
-  type LucideIcon,
-  Milk,
-  PawPrint,
-  Sandwich,
-  Shapes,
-  Snowflake,
-  SoapDispenserDroplet,
-  SprayCan,
-  Wheat,
-  Wine,
-} from 'lucide-react-native';
+  BabyFilled,
+  BeefFilled,
+  BowlFilled,
+  BroomFilled,
+  CarrotFilled,
+  Classify2Filled,
+  CookieFilled,
+  CroissantFilled,
+  DrinkFilled,
+  HamburgerFilled,
+  MilkFilled,
+  PawFilled,
+  ShowerGelFilled,
+  SnowflakeFilled,
+  WineglassFilled,
+} from '@mingcute/react-native/core-filled';
 
-const ICONS: Record<ItemSubCategory, LucideIcon> = {
-  Produce: Carrot,
-  'Dairy & Eggs': Milk,
-  'Meat & Seafood': Beef,
-  Bakery: Croissant,
-  Pantry: Wheat,
-  Frozen: Snowflake,
-  Snacks: Cookie,
-  Drinks: CupSoda,
-  Alcohol: Wine,
-  'Prepared Food': Sandwich,
-  Household: SprayCan,
-  'Personal Care': SoapDispenserDroplet,
-  Baby,
-  Pets: PawPrint,
-  Other: Shapes,
+import type { MingCuteIcon } from '@/components/ui/icon';
+
+const ICONS: Record<ItemSubCategory, MingCuteIcon> = {
+  Produce: CarrotFilled,
+  'Dairy & Eggs': MilkFilled,
+  'Meat & Seafood': BeefFilled,
+  Bakery: CroissantFilled,
+  Pantry: BowlFilled,
+  Frozen: SnowflakeFilled,
+  Snacks: CookieFilled,
+  Drinks: DrinkFilled,
+  Alcohol: WineglassFilled,
+  'Prepared Food': HamburgerFilled,
+  Household: BroomFilled,
+  'Personal Care': ShowerGelFilled,
+  Baby: BabyFilled,
+  Pets: PawFilled,
+  Other: Classify2Filled,
 };
 
-export function subCategoryIcon(subCategory: ItemSubCategory): LucideIcon {
+export function subCategoryIcon(subCategory: ItemSubCategory): MingCuteIcon {
   // An older app version may not know a sub-category added later.
-  return ICONS[subCategory] ?? Shapes;
+  return ICONS[subCategory] ?? Classify2Filled;
 }

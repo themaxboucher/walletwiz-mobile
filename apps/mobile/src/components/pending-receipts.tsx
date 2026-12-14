@@ -1,7 +1,12 @@
+import {
+  BillFilled,
+  CloudOffFilled,
+  RightFilled,
+  WarningFilled,
+} from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { ChevronRight, CircleAlert, CloudOff, ReceiptText } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { SectionTitle } from '@/components/screen';
@@ -97,7 +102,7 @@ function PendingRow({
           {formatMoney(totalCents, currency)}
         </Text>
       ) : null}
-      <Icon as={ChevronRight} size={18} className="text-muted-foreground" />
+      <Icon as={RightFilled} size={18} className="text-muted-foreground" />
     </Pressable>
   );
 }
@@ -108,11 +113,11 @@ function StageIcon({ stage }: { stage: Stage }) {
     return <ActivityIndicator size="small" color={colors.accentForeground} />;
   }
   if (stage === 'failed' || stage === 'rejected') {
-    return <Icon as={CircleAlert} size={20} className="text-warning" />;
+    return <Icon as={WarningFilled} size={20} className="text-warning" />;
   }
   return (
     <Icon
-      as={stage === 'waiting' ? CloudOff : ReceiptText}
+      as={stage === 'waiting' ? CloudOffFilled : BillFilled}
       size={20}
       className="text-accent-foreground"
     />

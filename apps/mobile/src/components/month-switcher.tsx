@@ -1,8 +1,8 @@
+import { LeftFilled, RightFilled } from '@mingcute/react-native/core-filled';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { addMonths, currentMonth, monthAndYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
@@ -11,10 +11,10 @@ import { cn } from '@/lib/utils';
 export function MonthSwitcher({ month }: { month: string }) {
   return (
     <View className="flex-row items-center justify-between rounded-2xl bg-card p-1.5">
-      <MonthButton icon={ChevronLeft} label="Previous month" target={addMonths(month, -1)} />
+      <MonthButton icon={LeftFilled} label="Previous month" target={addMonths(month, -1)} />
       <Text className="font-semibold">{monthAndYear(month)}</Text>
       <MonthButton
-        icon={ChevronRight}
+        icon={RightFilled}
         label="Next month"
         target={addMonths(month, 1)}
         disabled={month >= currentMonth()}
@@ -29,7 +29,7 @@ function MonthButton({
   target,
   disabled = false,
 }: {
-  icon: LucideIcon;
+  icon: MingCuteIcon;
   label: string;
   target: string;
   disabled?: boolean;

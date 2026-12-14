@@ -1,46 +1,41 @@
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import type { LucideIcon, LucideProps } from 'lucide-react-native';
+import type { IconProps as MingCuteProps } from '@mingcute/react-native';
 import { cssInterop } from 'nativewind';
 import * as React from 'react';
 
-type IconProps = LucideProps & {
-  as: LucideIcon;
-} & React.RefAttributes<LucideIcon>;
+/** Any MingCute icon component, e.g. `HomeFilled` from `@mingcute/react-native/core-filled`. */
+export type MingCuteIcon = React.ComponentType<MingCuteProps>;
+
+type IconProps = MingCuteProps & {
+  as: MingCuteIcon;
+};
 
 function IconImpl({ as: IconComponent, ...props }: IconProps) {
   return <IconComponent {...props} />;
 }
 
+// MingCute passes `color` to the SVG as a prop, so `text-*` classes have to land there too.
 cssInterop(IconImpl, {
   className: {
     target: 'style',
     nativeStyleToProp: {
       height: 'size',
       width: 'size',
+      color: 'color',
     },
   },
 });
 
 /**
- * A wrapper component for Lucide icons with Nativewind `className` support via `cssInterop`.
+ * Renders a MingCute icon with Nativewind `className` support. Use the filled style.
  *
- * This component allows you to render any Lucide icon while applying utility classes
- * using `nativewind`. It avoids the need to wrap or configure each icon individually.
- *
- * @component
  * @example
  * ```tsx
- * import { ArrowRight } from 'lucide-react-native';
- * import { Icon } from '@/registry/components/ui/icon';
+ * import { ArrowRightFilled } from '@mingcute/react-native/core-filled';
  *
- * <Icon as={ArrowRight} className="text-red-500" size={16} />
+ * <Icon as={ArrowRightFilled} className="text-red-500" size={16} />
  * ```
- *
- * @param {LucideIcon} as - The Lucide icon component to render.
- * @param {string} className - Utility classes to style the icon using Nativewind.
- * @param {number} size - Icon size (defaults to 14).
- * @param {...LucideProps} ...props - Additional Lucide icon props passed to the "as" icon.
  */
 function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) {
   const textClass = React.useContext(TextClassContext);

@@ -1,7 +1,12 @@
+import {
+  CameraFilled,
+  CloseFilled,
+  PicFilled,
+  ScanFilled,
+} from '@mingcute/react-native/core-filled';
 import { MAX_RECEIPT_PAGES } from '@walletwiz/validators';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Camera, Images, ScanLine, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, View } from 'react-native';
 
@@ -10,7 +15,7 @@ import { ModalScreen } from '@/components/modal-screen';
 import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { PrimaryButton } from '@/components/primary-button';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { askForNotifications } from '@/lib/notifications';
 import { shrinkPhoto } from '@/lib/receipt-photos';
@@ -100,7 +105,7 @@ export default function ScanScreen() {
                     className="absolute right-1.5 top-1.5 size-7 items-center justify-center rounded-full bg-black/60 active:opacity-60"
                     onPress={() => setPhotoUris(photoUris.filter((other) => other !== uri))}
                   >
-                    <Icon as={X} size={16} className="text-white" />
+                    <Icon as={CloseFilled} size={16} className="text-white" />
                   </Pressable>
                 </View>
               ))}
@@ -119,7 +124,7 @@ export default function ScanScreen() {
         ) : (
           <View className="flex-1 items-center justify-center gap-4 px-4">
             <View className="size-20 items-center justify-center rounded-full bg-accent">
-              <Icon as={ScanLine} size={36} className="text-accent-foreground" />
+              <Icon as={ScanFilled} size={36} className="text-accent-foreground" />
             </View>
             <Text className="text-xl font-bold">Snap your receipt</Text>
             <Text className="text-center leading-6 text-muted-foreground">
@@ -145,13 +150,13 @@ export default function ScanScreen() {
             {pagesLeft > 0 ? (
               <View className="flex-row gap-3">
                 <SecondaryAction
-                  icon={Camera}
+                  icon={CameraFilled}
                   label="Take another"
                   disabled={isBusy}
                   onPress={takePhoto}
                 />
                 <SecondaryAction
-                  icon={Images}
+                  icon={PicFilled}
                   label="Choose more"
                   disabled={isBusy}
                   onPress={choosePhotos}
@@ -170,7 +175,7 @@ export default function ScanScreen() {
             <PrimaryButton label="Take photo" disabled={isAdding} onPress={takePhoto} />
             <View className="flex-row">
               <SecondaryAction
-                icon={Images}
+                icon={PicFilled}
                 label="Choose from photos"
                 disabled={isAdding}
                 onPress={choosePhotos}
@@ -189,7 +194,7 @@ function SecondaryAction({
   disabled,
   onPress,
 }: {
-  icon: typeof Camera;
+  icon: MingCuteIcon;
   label: string;
   disabled: boolean;
   onPress: () => void;

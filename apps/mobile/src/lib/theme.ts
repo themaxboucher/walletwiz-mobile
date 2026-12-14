@@ -51,9 +51,20 @@ export const THEME = {
 
 export type ColorScheme = keyof typeof THEME;
 
+/** Matches `font-sans` in tailwind.config.js. */
+export const FONT_FAMILY = 'Outfit';
+
+const NAV_FONTS: Theme['fonts'] = {
+  regular: { fontFamily: FONT_FAMILY, fontWeight: '400' },
+  medium: { fontFamily: FONT_FAMILY, fontWeight: '500' },
+  bold: { fontFamily: FONT_FAMILY, fontWeight: '600' },
+  heavy: { fontFamily: FONT_FAMILY, fontWeight: '700' },
+};
+
 export const NAV_THEME: Record<ColorScheme, Theme> = {
   light: {
     ...DefaultTheme,
+    fonts: NAV_FONTS,
     colors: {
       background: THEME.light.background,
       border: THEME.light.border,
@@ -65,6 +76,7 @@ export const NAV_THEME: Record<ColorScheme, Theme> = {
   },
   dark: {
     ...DarkTheme,
+    fonts: NAV_FONTS,
     colors: {
       background: THEME.dark.background,
       border: THEME.dark.border,

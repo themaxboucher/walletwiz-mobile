@@ -1,8 +1,8 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { RightFilled } from '@mingcute/react-native/core-filled';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
 /** One row in a card: something on the left, a label, a value and maybe a chevron. */
@@ -29,12 +29,12 @@ export function ListRow({
         {label}
       </Text>
       {value ? <Text className="text-muted-foreground">{value}</Text> : null}
-      {onPress ? <Icon as={ChevronRight} size={18} className="text-muted-foreground" /> : null}
+      {onPress ? <Icon as={RightFilled} size={18} className="text-muted-foreground" /> : null}
     </Pressable>
   );
 }
 
-export function RowIcon({ icon }: { icon: LucideIcon }) {
+export function RowIcon({ icon }: { icon: MingCuteIcon }) {
   return (
     <View className="size-7 items-center justify-center rounded-lg bg-muted">
       <Icon as={icon} size={16} className="text-muted-foreground" />

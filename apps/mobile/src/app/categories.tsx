@@ -1,6 +1,6 @@
+import { AddFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
@@ -31,7 +31,7 @@ export default function CategoriesScreen() {
         className="h-12 rounded-xl bg-accent"
         onPress={() => router.push('/category-edit')}
       >
-        <Icon as={Plus} size={18} className="text-accent-foreground" />
+        <Icon as={AddFilled} size={18} className="text-accent-foreground" />
         <Text className="font-semibold text-accent-foreground">New category</Text>
       </Button>
       {categories.data.length > 0 ? (

@@ -1,6 +1,6 @@
+import { AddFilled, DownFilled, UpFilled } from '@mingcute/react-native/core-filled';
 import { ITEM_SUB_CATEGORIES, type ReceiptItemInput } from '@walletwiz/validators';
 import { randomUUID } from 'expo-crypto';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native';
 import { Fragment, type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -79,7 +79,7 @@ export function ReceiptItems({
           className="h-12 flex-row items-center gap-2 px-5 active:opacity-60"
           onPress={addItem}
         >
-          <Icon as={Plus} size={18} className="text-primary" />
+          <Icon as={AddFilled} size={18} className="text-primary" />
           <Text className="font-semibold text-primary">Add item</Text>
         </Pressable>
       </View>
@@ -121,7 +121,7 @@ function ItemRow({
       <Text className="font-medium" style={{ fontVariant: ['tabular-nums'] }}>
         {formatMoney(item.totalCents - item.discountCents, currency)}
       </Text>
-      <Icon as={isOpen ? ChevronUp : ChevronDown} size={16} className="text-muted-foreground" />
+      <Icon as={isOpen ? UpFilled : DownFilled} size={16} className="text-muted-foreground" />
     </Pressable>
   );
 }

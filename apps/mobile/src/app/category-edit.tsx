@@ -1,9 +1,9 @@
+import { CheckFilled } from '@mingcute/react-native/core-filled';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_CATEGORIES } from '@walletwiz/validators';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
@@ -157,7 +157,7 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
                   setColor(option);
                 }}
               >
-                {option === color ? <Check color="white" size={18} strokeWidth={3} /> : null}
+                {option === color ? <CheckFilled color="white" size={18} /> : null}
               </Pressable>
             ))}
           </View>

@@ -1,6 +1,6 @@
+import { AlertFilled, WalletFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { TriangleAlert, Wallet } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { CategoryBudgetRow } from '@/components/budget-meter';
@@ -46,7 +46,7 @@ export default function BudgetsScreen() {
         <SectionTitle>Everything</SectionTitle>
         <View className="rounded-2xl bg-card">
           <ListRow
-            leading={<RowIcon icon={Wallet} />}
+            leading={<RowIcon icon={WalletFilled} />}
             label="Monthly budget"
             value={overallCents === null ? 'Not set' : money(overallCents)}
             onPress={() => router.push('/budget-edit')}
@@ -54,7 +54,7 @@ export default function BudgetsScreen() {
         </View>
         {overallCents !== null && categoryTotalCents > overallCents ? (
           <View className="flex-row gap-3 rounded-2xl bg-warning/15 p-4">
-            <Icon as={TriangleAlert} size={18} className="mt-0.5 text-warning" />
+            <Icon as={AlertFilled} size={18} className="mt-0.5 text-warning" />
             <Text className="flex-1 text-sm leading-5">
               Your category budgets add up to {money(categoryTotalCents)}, which is{' '}
               {money(categoryTotalCents - overallCents)} more than your monthly budget.

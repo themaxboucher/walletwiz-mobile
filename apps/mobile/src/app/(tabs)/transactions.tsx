@@ -1,6 +1,6 @@
+import { BillFilled, SearchFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ReceiptText, Search } from 'lucide-react-native';
 import { useState } from 'react';
 import { SectionList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -94,13 +94,13 @@ export default function TransactionsScreen() {
             <LoadingOrError queries={[transactions]} />
           ) : all.length === 0 ? (
             <EmptyState
-              icon={ReceiptText}
+              icon={BillFilled}
               title={`Nothing logged in ${monthName(month)}`}
               description="Tap + to add an expense."
             />
           ) : (
             <EmptyState
-              icon={Search}
+              icon={SearchFilled}
               title="No matches"
               description="Try another search or category."
             />
@@ -136,9 +136,9 @@ export default function TransactionsScreen() {
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <View className="h-11 flex-row items-center gap-2.5 rounded-2xl bg-card px-4">
-      <Icon as={Search} size={18} className="text-muted-foreground" />
+      <Icon as={SearchFilled} size={18} className="text-muted-foreground" />
       <TextInput
-        className="h-full flex-1 text-base leading-5 text-foreground placeholder:text-muted-foreground"
+        className="h-full flex-1 font-sans text-base leading-5 text-foreground placeholder:text-muted-foreground"
         value={value}
         onChangeText={onChange}
         placeholder="Search store, category or note"

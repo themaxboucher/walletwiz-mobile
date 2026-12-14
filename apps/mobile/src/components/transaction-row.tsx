@@ -1,6 +1,6 @@
+import { BillFilled, GroupFilled } from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { ReceiptText, Users } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
@@ -45,7 +45,7 @@ export function TransactionRow({
           </Text>
           {receiptId ? (
             <Icon
-              as={ReceiptText}
+              as={BillFilled}
               size={14}
               accessibilityLabel="Has a receipt"
               className="text-muted-foreground"
@@ -53,7 +53,7 @@ export function TransactionRow({
           ) : null}
           {partnerName ? (
             <Icon
-              as={Users}
+              as={GroupFilled}
               size={14}
               accessibilityLabel={`Shared with ${partnerName}`}
               className="text-muted-foreground"

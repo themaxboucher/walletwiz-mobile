@@ -1,7 +1,7 @@
+import { BasketFilled, DownFilled, ScanFilled, UpFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronDown, ChevronUp, ScanLine, ShoppingBasket } from 'lucide-react-native';
 import { Fragment, type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -38,7 +38,7 @@ export default function GroceriesScreen() {
         <LoadingOrError queries={[groceries]} />
       ) : groceries.data.tripCount === 0 ? (
         <EmptyState
-          icon={ShoppingBasket}
+          icon={BasketFilled}
           title={`No groceries in ${monthName(month)}`}
           description="Scan a grocery receipt to see what you buy and where."
         />
@@ -61,7 +61,7 @@ function GroceryMonth({ month, groceries }: { month: string; groceries: Grocerie
         </>
       ) : (
         <EmptyState
-          icon={ScanLine}
+          icon={ScanFilled}
           title="See what you’re buying"
           description="Scan your grocery receipts and their items show up here. Tap +, then Scan."
         />
@@ -120,7 +120,7 @@ function SubCategoriesSection({ groceries }: { groceries: Groceries }) {
                   highestCents={subCategories[0]!.spentCents}
                   trailing={
                     <Icon
-                      as={isOpen ? ChevronUp : ChevronDown}
+                      as={isOpen ? UpFilled : DownFilled}
                       size={16}
                       className="text-muted-foreground"
                     />

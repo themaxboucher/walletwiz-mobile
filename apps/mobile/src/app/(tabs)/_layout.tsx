@@ -1,7 +1,13 @@
+import {
+  AddFilled,
+  BasketFilled,
+  BillFilled,
+  Home4Filled,
+  Settings5Filled,
+} from '@mingcute/react-native/core-filled';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { House, Plus, ReceiptText, Settings, ShoppingBasket } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { useThemeColors } from '@/lib/use-theme-colors';
@@ -23,14 +29,14 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <House color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <Home4Filled color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="transactions"
         options={{
           title: 'Transactions',
-          tabBarIcon: ({ color, size }) => <ReceiptText color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <BillFilled color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
@@ -44,7 +50,7 @@ export default function TabsLayout() {
               className="size-11 items-center justify-center rounded-full bg-primary"
               style={{ marginTop: 12 }}
             >
-              <Plus color={colors.primaryForeground} size={24} strokeWidth={2.5} />
+              <AddFilled color={colors.primaryForeground} size={24} />
             </View>
           ),
         }}
@@ -61,14 +67,14 @@ export default function TabsLayout() {
         name="groceries"
         options={{
           title: 'Groceries',
-          tabBarIcon: ({ color, size }) => <ShoppingBasket color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <BasketFilled color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <Settings5Filled color={color as string} size={size} />,
         }}
       />
     </Tabs>

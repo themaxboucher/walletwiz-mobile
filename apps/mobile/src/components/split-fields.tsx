@@ -1,7 +1,14 @@
+import {
+  BalanceFilled,
+  BankCardFilled,
+  DownFilled,
+  GroupFilled,
+  UpFilled,
+  WalletFilled,
+} from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { evenShareCents, type Split } from '@walletwiz/validators';
-import { ChevronDown, ChevronUp, CreditCard, Scale, Users, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -85,7 +92,7 @@ export function SplitFields({
         className="active:opacity-60"
         onPress={() => setIsOpen(!isOpen)}
       >
-        <FieldRow icon={<RowIcon icon={Users} />}>
+        <FieldRow icon={<RowIcon icon={GroupFilled} />}>
           <Text numberOfLines={1} className="shrink grow">
             {label}
           </Text>
@@ -94,13 +101,13 @@ export function SplitFields({
               {paidByYou ? share : `${partner} paid · ${share}`}
             </Text>
           )}
-          <Icon as={isOpen ? ChevronUp : ChevronDown} size={18} className="text-muted-foreground" />
+          <Icon as={isOpen ? UpFilled : DownFilled} size={18} className="text-muted-foreground" />
         </FieldRow>
       </Pressable>
       {isOpen ? (
         <View onLayout={onOpened}>
           <RowDivider />
-          <FieldRow icon={<RowIcon icon={CreditCard} />}>
+          <FieldRow icon={<RowIcon icon={BankCardFilled} />}>
             <Text className="flex-1">Paid by</Text>
             <Segments
               options={[
@@ -112,7 +119,7 @@ export function SplitFields({
             />
           </FieldRow>
           <RowDivider />
-          <FieldRow icon={<RowIcon icon={Scale} />}>
+          <FieldRow icon={<RowIcon icon={BalanceFilled} />}>
             <Text className="flex-1">Split</Text>
             <Segments
               options={[
@@ -126,7 +133,7 @@ export function SplitFields({
           {isCustom ? (
             <>
               <RowDivider />
-              <FieldRow icon={<RowIcon icon={Wallet} />}>
+              <FieldRow icon={<RowIcon icon={WalletFilled} />}>
                 <Text className="flex-1">Your share</Text>
                 <MoneyInput
                   cents={yourCents}

@@ -1,7 +1,6 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
 export function EmptyState({
@@ -9,7 +8,7 @@ export function EmptyState({
   title,
   description,
 }: {
-  icon: LucideIcon;
+  icon: MingCuteIcon;
   title: string;
   description: string;
 }) {

@@ -33,7 +33,7 @@ export default function SignInScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-center gap-4">
-          <LogoMark />
+          <LogoMark size={64} />
           <View className="items-center gap-1.5">
             <Text className="text-3xl font-bold tracking-tight">
               {isSignUp ? 'Create your account' : 'Welcome back'}

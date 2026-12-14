@@ -1,7 +1,15 @@
+import {
+  ChartPieFilled,
+  Classify2Filled,
+  CoinFilled,
+  ContrastFilled,
+  ExitFilled,
+  GroupFilled,
+  NotificationFilled,
+} from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Bell, ChartPie, Coins, LogOut, Shapes, SunMoon, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -49,19 +57,19 @@ export default function SettingsScreen() {
         <SectionTitle>Spending</SectionTitle>
         <View className="rounded-2xl bg-card">
           <ListRow
-            leading={<RowIcon icon={ChartPie} />}
+            leading={<RowIcon icon={ChartPieFilled} />}
             label="Budgets"
             onPress={() => router.push('/budgets')}
           />
           <RowDivider />
           <ListRow
-            leading={<RowIcon icon={Shapes} />}
+            leading={<RowIcon icon={Classify2Filled} />}
             label="Categories"
             onPress={() => router.push('/categories')}
           />
           <RowDivider />
           <ListRow
-            leading={<RowIcon icon={Users} />}
+            leading={<RowIcon icon={GroupFilled} />}
             label="Household"
             value={household.data ? firstName(household.data.partnerName) : 'Not linked'}
             onPress={() => router.push('/household')}
@@ -75,7 +83,7 @@ export default function SettingsScreen() {
           {canNotify ? (
             <>
               <ListRow
-                leading={<RowIcon icon={Bell} />}
+                leading={<RowIcon icon={NotificationFilled} />}
                 label="Notifications"
                 value={notifications.isOn ? 'On' : 'Off'}
                 onPress={notifications.change}
@@ -84,13 +92,13 @@ export default function SettingsScreen() {
             </>
           ) : null}
           <ListRow
-            leading={<RowIcon icon={Coins} />}
+            leading={<RowIcon icon={CoinFilled} />}
             label="Currency"
             value={me.data?.currency ?? ''}
           />
           <RowDivider />
           <ListRow
-            leading={<RowIcon icon={SunMoon} />}
+            leading={<RowIcon icon={ContrastFilled} />}
             label="Appearance"
             value="Matches your phone"
           />
@@ -103,7 +111,7 @@ export default function SettingsScreen() {
         disabled={signingOut}
         onPress={signOut}
       >
-        <Icon as={LogOut} size={18} className="text-destructive" />
+        <Icon as={ExitFilled} size={18} className="text-destructive" />
         <Text className="font-semibold text-destructive">Sign out</Text>
       </Button>
 

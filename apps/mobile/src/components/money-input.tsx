@@ -3,6 +3,7 @@ import { TextInput } from 'react-native';
 
 import { editEntry, entryToCents, formatEntry } from '@/lib/amount-entry';
 import { formatMoney } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useCurrency } from '@/lib/use-currency';
 
 /** Text field for an amount. `cents` is only the starting value. */
@@ -22,7 +23,7 @@ export function MoneyInput({
 
   return (
     <TextInput
-      className={className}
+      className={cn('font-sans', className)}
       accessibilityLabel={label}
       keyboardType="decimal-pad"
       selectTextOnFocus

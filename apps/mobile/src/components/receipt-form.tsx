@@ -1,6 +1,6 @@
+import { WarningFilled } from '@mingcute/react-native/core-filled';
 import type { RouterInputs, RouterOutputs } from '@walletwiz/api';
 import { randomUUID } from 'expo-crypto';
-import { CircleAlert } from 'lucide-react-native';
 import { type ReactNode, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -99,7 +99,7 @@ export function ReceiptForm({
           />
           {isOff ? (
             <View className="flex-row items-center gap-1.5">
-              <Icon as={CircleAlert} size={16} className="text-warning" />
+              <Icon as={WarningFilled} size={16} className="text-warning" />
               <Text className="text-sm">Doesn’t match the items below</Text>
             </View>
           ) : null}
@@ -174,7 +174,7 @@ function Breakdown({
       <BreakdownRow label="Adds up to" cents={sums.allCents} strong />
       {offByCents !== 0 ? (
         <View className="flex-row gap-2 pt-1">
-          <Icon as={CircleAlert} size={16} className="mt-0.5 text-warning" />
+          <Icon as={WarningFilled} size={16} className="mt-0.5 text-warning" />
           <Text className="flex-1 text-sm leading-5">
             {`That’s ${formatMoney(Math.abs(offByCents), currency)} ${
               offByCents > 0 ? 'more' : 'less'

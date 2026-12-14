@@ -1,8 +1,8 @@
+import { GroupFilled, ShareForwardFilled } from '@mingcute/react-native/core-filled';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { Share as ShareIcon, Users } from 'lucide-react-native';
 import { Share, View } from 'react-native';
 
 import { EmptyState } from '@/components/empty-state';
@@ -39,7 +39,7 @@ export function InvitePartner() {
   return (
     <>
       <EmptyState
-        icon={Users}
+        icon={GroupFilled}
         title="Split groceries with your partner"
         description="Link your accounts to see shared expenses, split them, and keep track of who owes whom. Everything else stays private."
       />
@@ -92,7 +92,7 @@ function InviteCard({
         </Text>
       </View>
       <Button className="h-12 self-stretch rounded-xl" onPress={() => shareInvite(invite.code)}>
-        <Icon as={ShareIcon} size={18} className="text-primary-foreground" />
+        <Icon as={ShareForwardFilled} size={18} className="text-primary-foreground" />
         <Text className="font-semibold">Send to your partner</Text>
       </Button>
       <Button variant="ghost" disabled={renewing} onPress={onRenew}>

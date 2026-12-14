@@ -7,6 +7,10 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      // Embedded natively by the expo-font plugin in app.json, one family for all weights.
+      fontFamily: {
+        sans: ['Outfit'],
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

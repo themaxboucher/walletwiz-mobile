@@ -1,7 +1,12 @@
+import {
+  AddFilled,
+  Calendar2Filled,
+  EditFilled,
+  StoreFilled,
+} from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { CalendarDays, NotebookPen, Plus, Store } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
@@ -111,7 +116,7 @@ export function ExpenseFields({
         {fields.canAddCategory ? (
           <Chip
             label="New"
-            leading={<Icon as={Plus} size={16} className="text-muted-foreground" />}
+            leading={<Icon as={AddFilled} size={16} className="text-muted-foreground" />}
             onPress={fields.addCategory}
           />
         ) : null}
@@ -142,7 +147,7 @@ export function ExpenseFields({
         {split.input ? (
           <SplitFields split={split} onOpened={() => onSplitOpened?.(cardY.current)} />
         ) : null}
-        <FieldRow icon={<RowIcon icon={Store} />}>
+        <FieldRow icon={<RowIcon icon={StoreFilled} />}>
           <RowInput
             value={fields.storeName}
             onChangeText={fields.setStoreName}
@@ -152,12 +157,12 @@ export function ExpenseFields({
           />
         </FieldRow>
         <RowDivider />
-        <FieldRow icon={<RowIcon icon={CalendarDays} />}>
+        <FieldRow icon={<RowIcon icon={Calendar2Filled} />}>
           <Text className="flex-1">Date</Text>
           <DateField value={fields.date} onChange={fields.setDate} />
         </FieldRow>
         <RowDivider />
-        <FieldRow icon={<RowIcon icon={NotebookPen} />}>
+        <FieldRow icon={<RowIcon icon={EditFilled} />}>
           <RowInput
             value={fields.note}
             onChangeText={fields.setNote}
@@ -185,7 +190,7 @@ export function findProblem(
 function RowInput(props: React.ComponentProps<typeof TextInput>) {
   return (
     <TextInput
-      className="h-full flex-1 text-base leading-5 text-foreground placeholder:text-muted-foreground"
+      className="h-full flex-1 font-sans text-base leading-5 text-foreground placeholder:text-muted-foreground"
       accessibilityLabel={props.placeholder}
       returnKeyType="done"
       {...props}

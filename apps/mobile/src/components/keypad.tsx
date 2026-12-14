@@ -1,5 +1,5 @@
+import { DeleteBackFilled } from '@mingcute/react-native/core-filled';
 import * as Haptics from 'expo-haptics';
-import { Delete } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
@@ -45,7 +45,11 @@ export function Keypad({
               onLongPress={key === 'delete' ? () => onChange(() => '') : undefined}
             >
               {key === 'delete' ? (
-                <Icon as={Delete} size={26} className={cn(!entry && 'text-muted-foreground')} />
+                <Icon
+                  as={DeleteBackFilled}
+                  size={26}
+                  className={cn(!entry && 'text-muted-foreground')}
+                />
               ) : (
                 <Text className="text-[26px] font-medium leading-8">{key}</Text>
               )}

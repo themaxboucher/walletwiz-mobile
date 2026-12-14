@@ -1,6 +1,6 @@
+import { GroupFilled } from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { Users } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ export function BalanceCard({
       onPress={onPress}
     >
       <View className="size-10 items-center justify-center rounded-full bg-accent">
-        <Icon as={Users} size={19} className="text-accent-foreground" />
+        <Icon as={GroupFilled} size={19} className="text-accent-foreground" />
       </View>
       <View className="flex-1">
         <Text

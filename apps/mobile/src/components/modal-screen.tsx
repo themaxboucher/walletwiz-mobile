@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
-import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
 /** Page for routes shown with `presentation: 'modal'`: Cancel, a title and the body. */
@@ -17,7 +16,7 @@ export function ModalScreen({
   title: string;
   closeLabel?: string;
   /** Link on the right of the title. */
-  action?: { label: string; icon: LucideIcon; onPress: () => void };
+  action?: { label: string; icon: MingCuteIcon; onPress: () => void };
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();

@@ -1,7 +1,7 @@
+import { BillFilled, WarningFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { CircleAlert, ReceiptText } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 
@@ -138,7 +138,7 @@ function BudgetLine({
   if (spentCents > budgetCents) {
     return (
       <View className="flex-row items-center gap-1.5">
-        <Icon as={CircleAlert} size={16} className="text-destructive" />
+        <Icon as={WarningFilled} size={16} className="text-destructive" />
         <Text className="font-medium text-destructive">{status}</Text>
       </View>
     );
@@ -217,7 +217,7 @@ function RecentSection({ transactions }: { transactions: RouterOutputs['transact
         </View>
       ) : (
         <EmptyState
-          icon={ReceiptText}
+          icon={BillFilled}
           title="No transactions yet"
           description="Tap + to log your first expense."
         />

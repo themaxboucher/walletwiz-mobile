@@ -1,5 +1,10 @@
+import {
+  BankCardFilled,
+  Calendar2Filled,
+  EditFilled,
+  StoreFilled,
+} from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
-import { CalendarDays, CreditCard, NotebookPen, Store } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
@@ -39,20 +44,20 @@ export function PastExpense({
         {expense.storeName ? (
           <>
             <RowDivider />
-            <ListRow leading={<RowIcon icon={Store} />} label={expense.storeName} />
+            <ListRow leading={<RowIcon icon={StoreFilled} />} label={expense.storeName} />
           </>
         ) : null}
         <RowDivider />
-        <ListRow leading={<RowIcon icon={CalendarDays} />} label={fullDate(expense.date)} />
+        <ListRow leading={<RowIcon icon={Calendar2Filled} />} label={fullDate(expense.date)} />
         <RowDivider />
         <ListRow
-          leading={<RowIcon icon={CreditCard} />}
+          leading={<RowIcon icon={BankCardFilled} />}
           label={expense.paidByYou ? 'You paid' : `${partner} paid`}
         />
         {expense.note ? (
           <>
             <RowDivider />
-            <ListRow leading={<RowIcon icon={NotebookPen} />} label={expense.note} />
+            <ListRow leading={<RowIcon icon={EditFilled} />} label={expense.note} />
           </>
         ) : null}
       </View>

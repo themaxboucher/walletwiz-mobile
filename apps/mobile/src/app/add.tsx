@@ -1,7 +1,7 @@
+import { ScanFilled } from '@mingcute/react-native/core-filled';
 import { useMutation } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { ScanLine } from 'lucide-react-native';
 
 import { ExpenseForm } from '@/components/expense-form';
 import { ModalScreen } from '@/components/modal-screen';
@@ -23,7 +23,7 @@ export default function AddExpenseScreen() {
       title="Add expense"
       action={{
         label: 'Scan',
-        icon: ScanLine,
+        icon: ScanFilled,
         // Replaces this sheet, so closing the scanner doesn't come back to an empty form.
         onPress: () => router.replace('/scan'),
       }}

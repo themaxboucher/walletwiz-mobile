@@ -11,14 +11,14 @@ import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
 import { ShowMoreRow } from '@/components/list-row';
 import { PendingReceipts } from '@/components/pending-receipts';
-import { Screen, SectionHeader } from '@/components/screen';
+import { Screen, ScreenTitle, SectionHeader } from '@/components/screen';
 import { SpendingChart } from '@/components/spending-chart';
 import { TransactionRow } from '@/components/transaction-row';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { currentMonth, daysInMonth, monthName, relativeDay, shortDate } from '@/lib/dates';
-import { firstName, formatMoney, greeting, initials } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
 
@@ -30,26 +30,13 @@ const TOP_CATEGORIES = 6;
 export default function HomeScreen() {
   const month = currentMonth();
   const trpc = useTRPC();
-  const me = useQuery(trpc.user.me.queryOptions());
   const summary = useQuery(trpc.summary.month.queryOptions({ month }));
   const recent = useQuery(trpc.transaction.recent.queryOptions());
   const household = useQuery(trpc.household.current.queryOptions());
 
   return (
     <Screen>
-      <View className="flex-row items-center justify-between">
-        <View className="gap-0.5">
-          <Text className="text-muted-foreground">{greeting()}</Text>
-          <Text className="text-2xl font-bold tracking-tight">
-            {firstName(me.data?.name ?? '') || ' '}
-          </Text>
-        </View>
-        <View className="size-11 items-center justify-center rounded-full bg-accent">
-          <Text className="font-semibold text-accent-foreground">
-            {me.data ? initials(me.data.name) : ''}
-          </Text>
-        </View>
-      </View>
+      <ScreenTitle title="Dashboard" />
 
       {/* Outside the loaded part below, because queued receipts also show offline. */}
       <PendingReceipts />

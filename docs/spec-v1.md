@@ -91,7 +91,7 @@ walletwiz-mobile/
   - **Your spending is the sum of your share rows.** This also keeps history intact after unlinking.
 - `settlement`: household, paid_by, amount_cents, date. Balance = the partner's shares of what you paid, minus their shares of what they paid, adjusted by settlements.
 - `receipt`: uploaded_by, image keys, status (`queued → processing → needs_review → saved | failed`), model, raw_output, subtotal/tax/total cents, raw store name
-- `receipt_item`: receipt, raw_name, clean_name, sub_category, quantity, unit/total/discount cents
+- `receipt_item`: receipt, raw_name, clean_name, sub_category, quantity, total cents
 - `push_token`: session, Expo token. It belongs to a session so that signing out stops the notifications.
 - `budget_alert`: user, category (null means the overall budget), month, amount_cents, percent (80 or 100). Remembers which alerts were sent, so each is sent once, or again if you change the budget.
 
@@ -102,7 +102,7 @@ walletwiz-mobile/
 3. A push notification is sent. It isn't shown while the app is open, where Home already shows the receipt.
 4. You confirm on the review screen, which creates the transaction and its shares.
 
-**Tax and discounts:** item prices are stored as printed, and discounts attach to their item. Tax and fees are stored at the receipt level. Budgets use the receipt total; item insights use pre-tax item prices.
+**Tax and discounts:** an item's price is what was paid for it. "You saved" lines are ignored, since the printed price already includes them; a discount the receipt subtracts from an item lowers that item's price. Tax, fees and discounts on the whole receipt are stored at the receipt level. Budgets use the receipt total; item insights use pre-tax item prices.
 
 ## Screens (default)
 

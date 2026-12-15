@@ -138,14 +138,9 @@ export function ReceiptForm({
 
 function addUp(receipt: Receipt, items: ItemDraft[]) {
   const itemsCents = items.reduce((sum, item) => sum + item.totalCents, 0);
-  const discountCents = items.reduce(
-    (sum, item) => sum + item.discountCents,
-    receipt.discountCents,
-  );
   return {
     itemsCents,
-    discountCents,
-    allCents: itemsCents - discountCents + receipt.taxCents + receipt.feesCents,
+    allCents: itemsCents - receipt.discountCents + receipt.taxCents + receipt.feesCents,
   };
 }
 
@@ -163,8 +158,8 @@ function Breakdown({
   return (
     <View className="gap-2 rounded-2xl bg-card px-5 py-4">
       <BreakdownRow label="Items" cents={sums.itemsCents} />
-      {sums.discountCents > 0 ? (
-        <BreakdownRow label="Discounts" cents={-sums.discountCents} />
+      {receipt.discountCents > 0 ? (
+        <BreakdownRow label="Discounts" cents={-receipt.discountCents} />
       ) : null}
       {receipt.taxCents !== 0 ? <BreakdownRow label="Tax" cents={receipt.taxCents} /> : null}
       {receipt.feesCents !== 0 ? (

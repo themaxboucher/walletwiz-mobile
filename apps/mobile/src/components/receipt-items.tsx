@@ -40,7 +40,6 @@ export function ReceiptItems({
         subCategory: 'Other',
         quantity: 1,
         totalCents: 0,
-        discountCents: 0,
       },
     ]);
     setOpenKey(key);
@@ -101,7 +100,6 @@ function ItemRow({
     item.subCategory,
     // Weights are left out: receipts rarely say clearly which unit they're in.
     Number.isInteger(item.quantity) && item.quantity > 1 ? `Qty ${item.quantity}` : null,
-    item.discountCents > 0 ? `${formatMoney(item.discountCents, currency)} off` : null,
   ];
   return (
     <Pressable
@@ -119,7 +117,7 @@ function ItemRow({
         </Text>
       </View>
       <Text className="font-medium" style={{ fontVariant: ['tabular-nums'] }}>
-        {formatMoney(item.totalCents - item.discountCents, currency)}
+        {formatMoney(item.totalCents, currency)}
       </Text>
       <Icon as={isOpen ? UpFilled : DownFilled} size={16} className="text-muted-foreground" />
     </Pressable>
@@ -156,24 +154,14 @@ function ItemEditor({
           className="h-11 rounded-xl bg-background"
         />
       </LabeledField>
-      <View className="flex-row gap-3">
-        <LabeledField label="Price">
-          <MoneyInput
-            cents={item.totalCents}
-            label="Price"
-            className={AMOUNT_FIELD}
-            onChange={(totalCents) => onChange({ totalCents })}
-          />
-        </LabeledField>
-        <LabeledField label="Discount">
-          <MoneyInput
-            cents={item.discountCents}
-            label="Discount"
-            className={AMOUNT_FIELD}
-            onChange={(discountCents) => onChange({ discountCents })}
-          />
-        </LabeledField>
-      </View>
+      <LabeledField label="Price">
+        <MoneyInput
+          cents={item.totalCents}
+          label="Price"
+          className={AMOUNT_FIELD}
+          onChange={(totalCents) => onChange({ totalCents })}
+        />
+      </LabeledField>
       <ChipRow>
         {subCategories.map((subCategory) => (
           <Chip

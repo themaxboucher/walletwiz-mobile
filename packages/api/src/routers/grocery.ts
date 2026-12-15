@@ -33,7 +33,6 @@ export const groceryRouter = createTRPCRouter({
           name: receiptItem.name,
           subCategory: itemSubCategory,
           totalCents: receiptItem.totalCents,
-          discountCents: receiptItem.discountCents,
         })
         .from(receiptItem)
         .innerJoin(receipt, eq(receipt.id, receiptItem.receiptId))
@@ -75,7 +74,6 @@ interface Line {
   name: string;
   subCategory: ItemSubCategory;
   totalCents: number;
-  discountCents: number;
   /** Your share of the receipt, from 0 to 1. */
   yourPart: number;
 }
@@ -99,11 +97,7 @@ function groupItems(newestFirst: Line[]): Item[] {
       name: lines[0]!.name,
       subCategory: lines[0]!.subCategory,
       spentCents: Math.round(
-        lines.reduce(
-          (total, { totalCents, discountCents, yourPart }) =>
-            total + (totalCents - discountCents) * yourPart,
-          0,
-        ),
+        lines.reduce((total, { totalCents, yourPart }) => total + totalCents * yourPart, 0),
       ),
       // Returns have a negative price and aren't another purchase.
       tripCount: new Set(

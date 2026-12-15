@@ -127,13 +127,18 @@ function createOutputSchema(categoryNames: string[]) {
         name: z.string().describe('Short and readable, e.g. "Milk 2% 4L"'),
         subCategory: z.enum(ITEM_SUB_CATEGORIES),
         quantity: z.number().describe('Count, or the weight for items sold by weight. 1 if unsure'),
-        total: z.number().describe('Line total as printed, before its discount'),
-        discount: z.number().describe('Discount on this item as a positive number, 0 if none'),
+        total: z
+          .number()
+          .describe(
+            'The price printed on the line, less any discount the receipt subtracts from it',
+          ),
       }),
     ),
     discount: z
       .number()
-      .describe('Discounts on the whole receipt as a positive number, 0 if none. Not item ones'),
+      .describe(
+        'Discounts subtracted from the whole purchase, such as a coupon, as a positive number. 0 if none. Never "You saved" amounts or savings summaries',
+      ),
     tax: z.number().describe('All taxes added together, 0 if none'),
     fees: z.number().describe('Deposits, bag fees, delivery and tips added together, 0 if none'),
     total: z.number().nullable().describe('Final amount charged, null if not readable'),
@@ -145,10 +150,13 @@ function createPrompt(knownStores: string[]) {
     'These photos show one store receipt, possibly over several pages. Read it for a budgeting app.',
     '- Pages can overlap. List each purchased line once, in printed order.',
     '- Only list products and services as items. Subtotals, taxes, fees, payments, change and loyalty points are not items.',
-    '- If a discount line belongs to the item above it, add it to that item instead of listing it.',
+    "- An item's total is the price printed on its line. That is what was paid for it.",
+    '- Lines such as "YOU SAVED $3.53" under an item, or a savings summary at the end, only show what a sale saved. The printed prices already include those savings, so ignore these lines.',
+    '- A discount only counts if the receipt subtracts it as its own amount in the price column, such as "-1.50" or "1.50-". If it belongs to the item above it, subtract it from that item\'s total. Otherwise add it to "discount".',
     '- "total" is what was charged after tax and discounts, not the cash handed over.',
+    '- The items, minus "discount", plus "tax" and "fees", should come to "total". If they come to less, you have probably subtracted savings that were already in the prices.',
     '- Returned items have a negative total.',
-    '- Copy numbers as printed. Never adjust them to make the sums work, and never invent items you cannot read.',
+    '- Never change a printed number to make the sums work, and never invent items you cannot read.',
     `- Today is ${new Date().toISOString().slice(0, 10)}. Use it to settle unclear dates such as 03/04/26; receipts are usually recent and never from the future.`,
     knownStores.length > 0
       ? `- If the store is one of these, use exactly this name: ${JSON.stringify(knownStores)}`
@@ -171,7 +179,6 @@ function toReading(output: z.infer<ReturnType<typeof createOutputSchema>>): Rece
       subCategory: item.subCategory,
       quantity: item.quantity > 0 && item.quantity <= 100_000 ? item.quantity : 1,
       totalCents: toCents(item.total),
-      discountCents: Math.abs(toCents(item.discount)),
     })),
     discountCents: Math.abs(toCents(output.discount)),
     taxCents: toCents(output.tax),

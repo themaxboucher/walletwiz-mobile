@@ -66,11 +66,11 @@ export function PastExpense({
         <View className="gap-3">
           <SectionTitle>Items</SectionTitle>
           <View className="gap-3 rounded-2xl bg-card p-4">
-            {items.map(({ name, totalCents, discountCents }, index) => (
+            {items.map(({ name, totalCents }, index) => (
               <View key={index} className="flex-row justify-between gap-3">
                 <Text className="flex-1">{name}</Text>
                 <Text style={{ fontVariant: ['tabular-nums'] }}>
-                  {formatMoney(totalCents - discountCents, currency)}
+                  {formatMoney(totalCents, currency)}
                 </Text>
               </View>
             ))}

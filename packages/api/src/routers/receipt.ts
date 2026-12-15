@@ -52,7 +52,6 @@ export const receiptRouter = createTRPCRouter({
           subCategory: itemSubCategory,
           quantity: receiptItem.quantity,
           totalCents: receiptItem.totalCents,
-          discountCents: receiptItem.discountCents,
         })
         .from(receiptItem)
         .where(eq(receiptItem.receiptId, found.id))
@@ -79,7 +78,9 @@ export const receiptRouter = createTRPCRouter({
       discountCents: found.discountCents,
       taxCents: found.taxCents,
       feesCents: found.feesCents,
-      items,
+      // App builds from before items lost their discount still subtract one.
+      // Remove once the phones have a newer build.
+      items: items.map((item) => ({ ...item, discountCents: 0 })),
     };
   }),
 

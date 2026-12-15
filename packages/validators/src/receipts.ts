@@ -32,9 +32,8 @@ export const receiptItemSchema = z.object({
   name: z.string().trim().min(1, 'Name every item').max(100),
   subCategory: z.enum(ITEM_SUB_CATEGORIES),
   quantity: z.number().positive().max(100_000),
-  /** Before the discount. Negative for returns. */
+  /** What was paid for the line. Negative for returns. */
   totalCents: z.int().min(-MAX_AMOUNT_CENTS).max(MAX_AMOUNT_CENTS),
-  discountCents: z.int().min(0).max(MAX_AMOUNT_CENTS),
 });
 export type ReceiptItemInput = z.infer<typeof receiptItemSchema>;
 

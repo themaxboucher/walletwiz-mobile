@@ -83,9 +83,9 @@ export const receiptItem = pgTable(
     subCategory: text('sub_category').notNull(),
     // A count, or a weight such as 1.245 kg.
     quantity: numeric('quantity', { precision: 10, scale: 3, mode: 'number' }).notNull(),
-    // The line total as printed, before the discount. Negative for returns.
+    // What was paid for the line, before tax and discounts on the whole receipt.
+    // Negative for returns.
     totalCents: integer('total_cents').notNull(),
-    discountCents: integer('discount_cents').notNull().default(0),
   },
   (table) => [index('receipt_item_receipt_id_idx').on(table.receiptId, table.position)],
 );

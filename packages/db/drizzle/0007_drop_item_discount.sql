@@ -1,0 +1,1 @@
+ALTER TABLE "receipt_item" DROP COLUMN "discount_cents";

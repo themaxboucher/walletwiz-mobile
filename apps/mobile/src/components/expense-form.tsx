@@ -11,9 +11,24 @@ import { useSplit } from '@/components/split-fields';
 import { centsToEntry, entryToCents } from '@/lib/amount-entry';
 import { errorMessage } from '@/lib/errors';
 import { useKeyboardVisible } from '@/lib/use-keyboard-visible';
+import { useThemeColors } from '@/lib/use-theme-colors';
 
 /** About what the keypad and Save button take, until they're measured. */
 const KEYPAD_HEIGHT = 290;
+
+/** How far above the keypad the form fades out. */
+const FADE_HEIGHT = 40;
+
+/**
+ * How solid the fade is, from its top to its bottom. Eased rather than even, so it
+ * starts gently and is fully solid just before the keypad, leaving no edge there.
+ */
+const FADE_STOPS = [
+  { alpha: 0, at: '0%' },
+  { alpha: 0.3, at: '30%' },
+  { alpha: 0.7, at: '60%' },
+  { alpha: 1, at: '90%' },
+];
 
 /** Amount-first form for a new expense, or for editing `expense`. */
 export function ExpenseForm({
@@ -63,7 +78,7 @@ export function ExpenseForm({
         contentContainerClassName="flex-grow justify-center gap-4 px-5 pt-3"
         // Room to scroll the last field above the keypad. It stays while the phone's
         // keyboard is up, so nothing moves under your finger when it opens.
-        contentContainerStyle={{ paddingBottom: keypadHeight + 12 }}
+        contentContainerStyle={{ paddingBottom: keypadHeight + FADE_HEIGHT }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
@@ -95,6 +110,7 @@ export function ExpenseForm({
           className="absolute inset-x-0 bottom-0 gap-3 bg-background px-5"
           onLayout={({ nativeEvent }) => setKeypadHeight(nativeEvent.layout.height)}
         >
+          <KeypadFade />
           {error ? <ErrorBox message={errorMessage(error)} /> : null}
           <Keypad entry={entry} onChange={typeAmount} />
           <PrimaryButton
@@ -106,5 +122,27 @@ export function ExpenseForm({
         </View>
       )}
     </View>
+  );
+}
+
+/** Sits on top of the keypad, so the form fades into it instead of being cut off. */
+function KeypadFade() {
+  const { colors } = useThemeColors();
+  // Always the keypad's own color, only more or less see-through. Fading from
+  // `transparent` would pass through grey, since that's see-through black.
+  const colorStops = FADE_STOPS.map(({ alpha, at }) => ({
+    color: colors.background.replace(/^hsl\((.+)\)$/, `hsla($1 / ${alpha})`),
+    positions: [at],
+  }));
+  return (
+    <View
+      pointerEvents="none"
+      className="absolute inset-x-0"
+      style={{
+        bottom: '100%',
+        height: FADE_HEIGHT,
+        backgroundImage: [{ type: 'linear-gradient', colorStops }],
+      }}
+    />
   );
 }

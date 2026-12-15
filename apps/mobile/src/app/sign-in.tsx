@@ -23,14 +23,17 @@ export default function SignInScreen() {
   const isSignUp = mode === 'sign-up';
 
   return (
+    // Top padding outside the scroll view, so the form never scrolls under the clock.
     <KeyboardAvoidingView
       className="flex-1 bg-background"
+      style={{ paddingTop: insets.top }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerClassName="flex-grow justify-center gap-8 px-6"
-        contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }}
+        contentContainerClassName="flex-grow justify-center gap-8 px-6 pt-6"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         <View className="items-center gap-4">
           <LogoMark size={64} />

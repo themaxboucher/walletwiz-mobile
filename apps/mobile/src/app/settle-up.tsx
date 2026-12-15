@@ -3,7 +3,7 @@ import type { RouterOutputs } from '@walletwiz/api';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
 import { AmountDisplay, Keypad } from '@/components/keypad';
@@ -55,7 +55,12 @@ function SettleUpForm({ household }: { household: Household }) {
 
   return (
     <View className="flex-1 px-5">
-      <View className="flex-1 justify-center gap-3">
+      {/* Scrolls instead of running under the keypad on small phones with large text. */}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="flex-grow justify-center gap-3 py-3"
+        alwaysBounceVertical={false}
+      >
         <Text className="text-center text-lg font-semibold">
           {paidByYou ? `You paid ${partner}` : `${partner} paid you`}
         </Text>
@@ -65,7 +70,7 @@ function SettleUpForm({ household }: { household: Household }) {
             ? `${formatMoney(owedCents - amountCents, currency)} will still be owed.`
             : 'This only records the payment. Send the money the way you usually do.'}
         </Text>
-      </View>
+      </ScrollView>
       <View className="gap-3">
         {settleUp.error ? <ErrorBox message={errorMessage(settleUp.error)} /> : null}
         <Keypad entry={entry} onChange={setEntry} />

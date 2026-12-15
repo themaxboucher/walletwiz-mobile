@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
@@ -84,7 +84,12 @@ function BudgetForm({
 
   return (
     <View className="flex-1 px-5">
-      <View className="flex-1 items-center justify-center gap-4">
+      {/* Scrolls instead of running under the keypad on small phones with large text. */}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="flex-grow items-center justify-center gap-4 py-3"
+        alwaysBounceVertical={false}
+      >
         {category ? <CategoryBadge category={category} size={56} /> : null}
         <View className="self-stretch">
           <AmountDisplay entry={entry} />
@@ -101,7 +106,7 @@ function BudgetForm({
             <Text className="font-semibold text-destructive">Remove budget</Text>
           </Button>
         ) : null}
-      </View>
+      </ScrollView>
       <View className="gap-3">
         {setBudget.error ? <ErrorBox message={errorMessage(setBudget.error)} /> : null}
         <Keypad entry={entry} onChange={setEntry} />

@@ -14,7 +14,7 @@ Decisions agreed in the design interview on 2026-12-06. Items marked **(default)
   - Budgets run by calendar month, with no rollover.
   - Expenses only: no income, no account balances.
   - One currency per user (CAD by default), and household members must match. Amounts are stored as integer cents.
-- **Quick add.** An amount-first keypad sheet: type the amount, tap a recent category chip and a recent store chip, then Save. The date defaults to today.
+- **Quick add.** An amount-first sheet that opens on the phone's number keypad: type the amount, tap a recent category chip and a recent store chip, then Save. The date defaults to today.
 - **Receipt scanning** works for any store:
   - Capture uses the native document scanner, and long receipts can span several pages.
   - Your API sends the images to a vision model **through OpenRouter**. The model is set in config, so it's easy to swap.

@@ -7,8 +7,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Keyboard, TextInput, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Chip, ChipRow } from '@/components/chip';
@@ -90,15 +90,11 @@ export function useExpenseFields(initial: InitialFields = {}) {
 export function ExpenseFields({
   fields,
   split,
-  onSplitOpened,
 }: {
   fields: ReturnType<typeof useExpenseFields>;
   split: ReturnType<typeof useSplit>;
-  /** Gets how far down the split is, to scroll to it. */
-  onSplitOpened?: (y: number) => void;
 }) {
   const { categories, knownStore } = fields;
-  const cardY = useRef(0);
   return (
     <>
       {categories.error ? <ErrorBox message={errorMessage(categories.error)} /> : null}
@@ -110,7 +106,10 @@ export function ExpenseFields({
             label={category.name}
             selected={category.id === fields.categoryId}
             leading={<CategoryBadge category={category} size={24} />}
-            onPress={() => fields.pickCategory(category.id)}
+            onPress={() => {
+              Keyboard.dismiss();
+              fields.pickCategory(category.id);
+            }}
           />
         ))}
         {fields.canAddCategory ? (
@@ -131,22 +130,18 @@ export function ExpenseFields({
                 key={store.id}
                 label={store.name}
                 selected={selected}
-                onPress={() => fields.setStoreName(selected ? '' : store.name)}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  fields.setStoreName(selected ? '' : store.name);
+                }}
               />
             );
           })}
         </ChipRow>
       ) : null}
 
-      <View
-        className="rounded-2xl bg-card"
-        onLayout={({ nativeEvent }) => {
-          cardY.current = nativeEvent.layout.y;
-        }}
-      >
-        {split.input ? (
-          <SplitFields split={split} onOpened={() => onSplitOpened?.(cardY.current)} />
-        ) : null}
+      <View className="rounded-2xl bg-card">
+        {split.input ? <SplitFields split={split} /> : null}
         <FieldRow icon={<RowIcon icon={StoreFilled} />}>
           <RowInput
             value={fields.storeName}
@@ -159,7 +154,10 @@ export function ExpenseFields({
         <RowDivider />
         <FieldRow icon={<RowIcon icon={Calendar2Filled} />}>
           <Text className="flex-1">Date</Text>
-          <DateField value={fields.date} onChange={fields.setDate} />
+          {/* Otherwise iOS brings the keyboard back when the calendar closes. */}
+          <View onTouchStart={() => Keyboard.dismiss()}>
+            <DateField value={fields.date} onChange={fields.setDate} />
+          </View>
         </FieldRow>
         <RowDivider />
         <FieldRow icon={<RowIcon icon={EditFilled} />}>
@@ -181,7 +179,7 @@ export function findProblem(
   categoryId: string | undefined,
   split: ReturnType<typeof useSplit>,
 ) {
-  if (amountCents === 0) return 'Enter an amount';
+  if (amountCents <= 0) return 'Enter an amount';
   if (!categoryId) return 'Pick a category';
   if (split.isOverTotal) return 'Lower your share';
   return null;

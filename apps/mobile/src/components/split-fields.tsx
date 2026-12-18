@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { evenShareCents, type Split } from '@walletwiz/validators';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 
 import { FieldRow, RowDivider, RowIcon } from '@/components/list-row';
 import { MoneyInput } from '@/components/money-input';
@@ -69,14 +69,7 @@ export function useSplit({
 }
 
 /** A row that says how the expense is split and opens to change it. */
-export function SplitFields({
-  split,
-  onOpened,
-}: {
-  split: ReturnType<typeof useSplit>;
-  /** Called once the opened part is on screen. */
-  onOpened?: () => void;
-}) {
+export function SplitFields({ split }: { split: ReturnType<typeof useSplit> }) {
   const currency = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const { partner, paidByYou, isCustom, yourCents, partnerCents } = split;
@@ -90,7 +83,10 @@ export function SplitFields({
         role="button"
         accessibilityState={{ expanded: isOpen }}
         className="active:opacity-60"
-        onPress={() => setIsOpen(!isOpen)}
+        onPress={() => {
+          Keyboard.dismiss(); // It would cover what opens.
+          setIsOpen(!isOpen);
+        }}
       >
         <FieldRow icon={<RowIcon icon={GroupFilled} />}>
           <Text numberOfLines={1} className="shrink grow">
@@ -105,7 +101,7 @@ export function SplitFields({
         </FieldRow>
       </Pressable>
       {isOpen ? (
-        <View onLayout={onOpened}>
+        <View>
           <RowDivider />
           <FieldRow icon={<RowIcon icon={BankCardFilled} />}>
             <Text className="flex-1">Paid by</Text>

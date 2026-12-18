@@ -5,12 +5,11 @@ import { ScrollView, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
-import { AmountDisplay, Keypad } from '@/components/keypad';
 import { ModalScreen } from '@/components/modal-screen';
+import { AmountInput } from '@/components/money-input';
 import { PrimaryButton } from '@/components/primary-button';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { centsToEntry, entryToCents } from '@/lib/amount-entry';
 import type { CategoryLook } from '@/lib/categories';
 import { currentMonth, monthName } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
@@ -64,7 +63,7 @@ function BudgetForm({
 }) {
   const month = currentMonth();
   const trpc = useTRPC();
-  const [entry, setEntry] = useState(currentCents === null ? '' : centsToEntry(currentCents));
+  const [amountCents, setAmountCents] = useState(currentCents ?? 0);
   // Opened on an existing budget. Kept from the start, because the value
   // refreshes while the sheet is closing.
   const [hadBudget] = useState(currentCents !== null);
@@ -79,21 +78,25 @@ function BudgetForm({
     }),
   );
 
-  const amountCents = entryToCents(entry);
   const saving = setBudget.isPending || setBudget.isSuccess;
 
   return (
-    <View className="flex-1 px-5">
-      {/* Scrolls instead of running under the keypad on small phones with large text. */}
+    <View className="flex-1">
       <ScrollView
         className="flex-1"
-        contentContainerClassName="flex-grow items-center justify-center gap-4 py-3"
-        alwaysBounceVertical={false}
+        contentContainerClassName="items-center gap-4 px-5 pb-6 pt-3"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
       >
         {category ? <CategoryBadge category={category} size={56} /> : null}
-        <View className="self-stretch">
-          <AmountDisplay entry={entry} />
-        </View>
+        <AmountInput
+          cents={amountCents}
+          label="Budget"
+          // A new budget starts with its amount. An existing one already has it.
+          autoFocus={!hadBudget}
+          onChange={setAmountCents}
+        />
         <Text className="text-center text-muted-foreground">
           Applies to {monthName(month)} and the months after.{'\n'}Earlier months don’t change.
         </Text>
@@ -107,13 +110,12 @@ function BudgetForm({
           </Button>
         ) : null}
       </ScrollView>
-      <View className="gap-3">
+      <View className="gap-3 px-5 pt-3">
         {setBudget.error ? <ErrorBox message={errorMessage(setBudget.error)} /> : null}
-        <Keypad entry={entry} onChange={setEntry} />
         <PrimaryButton
           label={amountCents > 0 ? 'Save' : 'Enter an amount'}
           loading={saving}
-          disabled={amountCents === 0}
+          disabled={amountCents <= 0}
           onPress={() => setBudget.mutate({ categoryId, month, amountCents })}
         />
       </View>

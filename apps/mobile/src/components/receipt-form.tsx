@@ -6,7 +6,7 @@ import { ScrollView, View } from 'react-native';
 
 import { ExpenseFields, findProblem, useExpenseFields } from '@/components/expense-fields';
 import { ErrorBox } from '@/components/feedback';
-import { MoneyInput } from '@/components/money-input';
+import { AmountInput } from '@/components/money-input';
 import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { PrimaryButton } from '@/components/primary-button';
 import { type ItemDraft, ReceiptItems } from '@/components/receipt-items';
@@ -91,12 +91,7 @@ export function ReceiptForm({
       >
         {header}
         <View className="items-center">
-          <MoneyInput
-            cents={amountCents}
-            label="Total"
-            className="h-20 self-stretch text-center text-6xl font-bold leading-[68px] tracking-tight text-foreground placeholder:text-muted-foreground/50"
-            onChange={setAmountCents}
-          />
+          <AmountInput cents={amountCents} label="Total" onChange={setAmountCents} />
           {isOff ? (
             <View className="flex-row items-center gap-1.5">
               <Icon as={WarningFilled} size={16} className="text-warning" />

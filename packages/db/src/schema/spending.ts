@@ -37,9 +37,9 @@ export const category = pgTable(
     position: integer('position').notNull(),
     // Counts toward the Groceries tab. Stays set when the category is renamed.
     isGroceries: boolean('is_groceries').notNull().default(false),
-    // Set while the category is shared. Each member has their own category with the
-    // same shared id, so names, budgets and history stay personal.
-    sharedId: uuid('shared_id'),
+    // Whether the expenses you add here start out shared with your partner. Each expense
+    // can still be shared or private.
+    startsShared: boolean('starts_shared').notNull().default(false),
     // Archived categories can't be picked any more but keep their past expenses.
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: createdAt(),
@@ -49,7 +49,6 @@ export const category = pgTable(
     uniqueIndex('category_active_name_idx')
       .on(table.userId, sql`lower(${table.name})`)
       .where(sql`${table.archivedAt} is null`),
-    unique('category_user_shared_unique').on(table.userId, table.sharedId),
   ],
 );
 
@@ -101,7 +100,7 @@ export const transaction = pgTable(
     paidBy: text('paid_by')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    // Set if it's split between the members of this household.
+    // Set while it's shared: split between the members of this household.
     householdId: uuid('household_id').references(() => household.id),
     storeId: uuid('store_id').references(() => store.id, { onDelete: 'set null' }),
     date: date('date').notNull(),

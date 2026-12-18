@@ -40,8 +40,8 @@ export function InvitePartner() {
     <>
       <EmptyState
         icon={GroupFilled}
-        title="Split groceries with your partner"
-        description="Link your accounts to see shared expenses, split them, and keep track of who owes whom. Everything else stays private."
+        title="Split expenses with your partner"
+        description="Link your accounts to share expenses, split them, and keep track of who owes whom. What you don’t share stays private."
       />
       {createInvite.error ? <ErrorBox message={errorMessage(createInvite.error)} /> : null}
       {invite.data === undefined ? (

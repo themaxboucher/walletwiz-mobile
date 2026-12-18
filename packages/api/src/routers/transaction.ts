@@ -35,7 +35,7 @@ export const transactionRouter = createTRPCRouter({
     const userId = ctx.session.user.id;
     const id = await ctx.db.transaction((tx) => createExpense(tx, userId, input));
     ctx.runInBackground(() =>
-      notifyAboutExpense(ctx.db, { id, changedBy: userId, isNewToPartner: true }),
+      notifyAboutExpense(ctx.db, { id, changedBy: userId, newToPartner: 'added' }),
     );
     return { id };
   }),
@@ -44,11 +44,13 @@ export const transactionRouter = createTRPCRouter({
     .input(transactionInputSchema.extend({ id: z.uuid() }))
     .mutation(async ({ ctx, input: { id, ...expense } }) => {
       const userId = ctx.session.user.id;
-      const isNewToPartner = await ctx.db.transaction((tx) =>
-        updateExpense(tx, userId, id, expense),
-      );
+      const becameShared = await ctx.db.transaction((tx) => updateExpense(tx, userId, id, expense));
       ctx.runInBackground(() =>
-        notifyAboutExpense(ctx.db, { id, changedBy: userId, isNewToPartner }),
+        notifyAboutExpense(ctx.db, {
+          id,
+          changedBy: userId,
+          newToPartner: becameShared ? 'shared' : null,
+        }),
       );
     }),
 

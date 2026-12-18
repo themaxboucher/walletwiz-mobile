@@ -41,7 +41,7 @@ export default function CategoriesScreen() {
               key={category.id}
               leading={<CategoryBadge category={category} size={32} />}
               label={category.name}
-              value={category.isShared ? 'Shared' : undefined}
+              value={category.startsShared ? 'Shared by default' : undefined}
               onPress={() =>
                 router.push({ pathname: '/category-edit', params: { id: category.id } })
               }

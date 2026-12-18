@@ -13,8 +13,8 @@ import { evenShareCents, type TransactionInput } from '@walletwiz/validators';
 
 import { getOwnCategory } from './categories';
 import type { DatabaseSession } from './database';
-import { type Household, lockHousehold } from './household';
-import { getPartnerCategoryId } from './shared-categories';
+import { type Household, lockHousehold, throwNotLinked } from './household';
+import { findPartnerCategory } from './partner-categories';
 import { saveStore } from './stores';
 
 const partnerShare = alias(transactionShare, 'partner_share');
@@ -119,6 +119,7 @@ export function throwExpenseNotFound(): never {
 
 interface CurrentExpense {
   paidBy: string;
+  createdBy: string;
   categoryId: string;
   /** Null if the expense is private. */
   partnerCategoryId: string | null;
@@ -134,6 +135,7 @@ async function lockExpense(
   const [current] = await db
     .select({
       paidBy: transaction.paidBy,
+      createdBy: transaction.createdBy,
       householdId: transaction.householdId,
       categoryId: transactionShare.categoryId,
       partnerCategoryId: partnerShare.categoryId,
@@ -163,26 +165,15 @@ async function splitExpense(
   db: DatabaseSession,
   userId: string,
   household: Household | null,
-  { amountCents, categoryId, date, split }: TransactionInput,
+  { amountCents, categoryId, split }: TransactionInput,
   current?: CurrentExpense,
 ) {
   const own = await getOwnCategory(db, userId, categoryId);
-  let partnerCategoryId: string | null = null;
-  if (categoryId === current?.categoryId) {
-    // Sharing a category doesn't touch past expenses, and fixing a typo in one
-    // shouldn't either. Only a change of category makes it shared or private.
-    partnerCategoryId = current.partnerCategoryId;
-  } else if (household && own.sharedId && date >= household.startsOn) {
-    partnerCategoryId = await getPartnerCategoryId(db, household.partner.id, own.sharedId);
-  }
-
-  const wasPaidByYou = !current || current.paidBy === userId;
-  const paidByYou = split?.paidByYou ?? wasPaidByYou;
-  if (!household || !partnerCategoryId) {
-    if (!wasPaidByYou || !paidByYou) {
+  if (!split) {
+    if (current && current.paidBy !== userId) {
       throw new TRPCError({
         code: 'CONFLICT',
-        message: 'Your partner paid for this, so it has to be in a category you share.',
+        message: 'Your partner paid for this, so only they can make it private.',
       });
     }
     return {
@@ -192,11 +183,22 @@ async function splitExpense(
     };
   }
 
-  const yourShareCents = split?.yourShareCents ?? evenShareCents(amountCents, paidByYou);
+  if (!household) {
+    throwNotLinked();
+  }
+  const { paidByYou } = split;
+  const yourShareCents = split.yourShareCents ?? evenShareCents(amountCents, paidByYou);
   if (yourShareCents > amountCents) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Your share is more than the total.' });
   }
+  // Your partner's half follows your category only if you added the expense. When they
+  // move their own half of it, yours stays where it is.
+  const keepsPartnerCategory =
+    categoryId === current?.categoryId || (current && current.createdBy !== userId);
   const partnerId = household.partner.id;
+  const partnerCategoryId =
+    (keepsPartnerCategory ? current?.partnerCategoryId : null) ??
+    (await findPartnerCategory(db, userId, partnerId, own));
   return {
     paidBy: paidByYou ? userId : partnerId,
     householdId: household.id,

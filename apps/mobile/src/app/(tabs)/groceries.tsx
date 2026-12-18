@@ -211,7 +211,7 @@ function StoresSection({ month, groceries }: { month: string; groceries: Groceri
         title="Stores"
         action="See trips"
         onAction={() =>
-          router.navigate({ pathname: '/transactions', params: { month, categoryId } })
+          router.navigate({ pathname: '/transactions', params: { month, categoryId, shared: '' } })
         }
       />
       <View className="rounded-2xl bg-card py-1">

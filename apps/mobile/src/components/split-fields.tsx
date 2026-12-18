@@ -1,6 +1,7 @@
 import {
   BalanceFilled,
   BankCardFilled,
+  ChartPieFilled,
   DownFilled,
   GroupFilled,
   UpFilled,
@@ -10,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { evenShareCents, type Split } from '@walletwiz/validators';
 import { useState } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Pressable, Switch, View } from 'react-native';
 
 import { FieldRow, RowDivider, RowIcon } from '@/components/list-row';
 import { MoneyInput } from '@/components/money-input';
@@ -20,43 +21,49 @@ import { Text } from '@/components/ui/text';
 import { firstName, formatMoney } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
+import { useThemeColors } from '@/lib/use-theme-colors';
 
 type Expense = RouterOutputs['transaction']['byId'];
 
-/** State of how an expense is divided. Render it with SplitFields. */
+/** State of whether an expense is shared, and how it's divided. Render it with SplitFields. */
 export function useSplit({
   expense,
   categoryId,
-  date,
   totalCents,
 }: {
   /** The expense being edited. */
   expense?: Expense | null;
   categoryId: string | undefined;
-  date: string;
   totalCents: number;
 }) {
   const trpc = useTRPC();
   const household = useQuery(trpc.household.current.queryOptions());
   const categories = useQuery(trpc.category.list.queryOptions());
 
+  // A new expense follows its category until you flip the switch yourself.
+  const [pickedShared, setPickedShared] = useState(
+    expense ? expense.partnerName !== null : undefined,
+  );
   const [paidByYou, setPaidByYou] = useState(expense?.paidByYou ?? true);
   const [customCents, setCustomCents] = useState(() => customShareCents(expense));
 
-  // The server decides this the same way: only a change of category makes an
-  // existing expense shared or private.
-  const isShared =
-    expense && expense.category.id === categoryId
-      ? expense.partnerName !== null
-      : !!household.data &&
-        date >= household.data.startsOn &&
-        !!categories.data?.find(({ id }) => id === categoryId)?.isShared;
+  const startsShared = !!categories.data?.find(({ id }) => id === categoryId)?.startsShared;
+  const isLinked = !!household.data || !!expense?.partnerName;
+  const isShared = isLinked && (pickedShared ?? startsShared);
 
   const yourCents = customCents ?? evenShareCents(totalCents, paidByYou);
   const input: Split | null = isShared ? { paidByYou, yourShareCents: customCents } : null;
   return {
     /** What to send to the server. Null while the expense is private. */
     input,
+    /** Without a partner there's nothing to choose. */
+    isLinked,
+    /** Saving now could make an expense private that should start out shared. */
+    isLoading: household.data === undefined && pickedShared === undefined && startsShared,
+    isShared,
+    setIsShared: setPickedShared,
+    /** Why it can't be made private, or null if it can. */
+    lock: isShared ? findLock(expense, paidByYou) : null,
     partner: firstName(household.data?.partnerName ?? expense?.partnerName ?? ''),
     paidByYou,
     setPaidByYou,
@@ -68,15 +75,50 @@ export function useSplit({
   };
 }
 
-/** A row that says how the expense is split and opens to change it. */
+/** The server has the same rule: only whoever paid can make an expense private. */
+function findLock(expense: Expense | null | undefined, paidByYou: boolean) {
+  if (expense && !expense.paidByYou) return 'saved';
+  return paidByYou ? null : 'draft';
+}
+
+/** A switch to share the expense and, while it's on, a row that opens to change the split. */
 export function SplitFields({ split }: { split: ReturnType<typeof useSplit> }) {
+  const { colors } = useThemeColors();
+  const { partner, isShared, lock } = split;
+  return (
+    <>
+      <FieldRow icon={<RowIcon icon={GroupFilled} />}>
+        <Text numberOfLines={1} className="flex-1">
+          {`Share with ${partner}`}
+        </Text>
+        <Switch
+          className="self-center"
+          accessibilityLabel={`Share with ${partner}`}
+          trackColor={{ true: colors.primary }}
+          disabled={lock !== null}
+          value={isShared}
+          onValueChange={split.setIsShared}
+        />
+      </FieldRow>
+      {lock ? (
+        <Text className="pb-3 pl-14 pr-4 text-sm text-muted-foreground">
+          {lock === 'saved'
+            ? `${partner} paid, so only they can make it private.`
+            : `${partner} paid, so it has to be shared.`}
+        </Text>
+      ) : null}
+      <RowDivider />
+      {isShared ? <SplitRows split={split} /> : null}
+    </>
+  );
+}
+
+function SplitRows({ split }: { split: ReturnType<typeof useSplit> }) {
   const currency = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const { partner, paidByYou, isCustom, yourCents, partnerCents } = split;
 
   const share = isCustom ? `You ${formatMoney(yourCents, currency)}` : '50/50';
-  // Closed, "Sam paid" already names them, and both don't fit on a small phone.
-  const label = isOpen || paidByYou ? `Split with ${partner}` : 'Split';
   return (
     <>
       <Pressable
@@ -88,10 +130,8 @@ export function SplitFields({ split }: { split: ReturnType<typeof useSplit> }) {
           setIsOpen(!isOpen);
         }}
       >
-        <FieldRow icon={<RowIcon icon={GroupFilled} />}>
-          <Text numberOfLines={1} className="shrink grow">
-            {label}
-          </Text>
+        <FieldRow icon={<RowIcon icon={ChartPieFilled} />}>
+          <Text className="grow">Split</Text>
           {isOpen ? null : (
             <Text numberOfLines={1} className="shrink text-muted-foreground">
               {paidByYou ? share : `${partner} paid · ${share}`}
@@ -116,7 +156,7 @@ export function SplitFields({ split }: { split: ReturnType<typeof useSplit> }) {
           </FieldRow>
           <RowDivider />
           <FieldRow icon={<RowIcon icon={BalanceFilled} />}>
-            <Text className="flex-1">Split</Text>
+            <Text className="flex-1">Shares</Text>
             <Segments
               options={[
                 { label: '50/50', value: false },

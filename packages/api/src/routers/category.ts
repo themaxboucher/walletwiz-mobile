@@ -13,7 +13,6 @@ import {
   hasName,
   isGroceriesName,
 } from '../lib/categories';
-import { lockHousehold } from '../lib/household';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 export const categoryRouter = createTRPCRouter({
@@ -56,17 +55,10 @@ export const categoryRouter = createTRPCRouter({
     .input(z.object({ id: z.uuid(), month: monthSchema }))
     .mutation(async ({ ctx, input: { id, month } }) => {
       const userId = ctx.session.user.id;
+      await getOwnCategory(ctx.db, userId, id);
       const budgets = await getBudgets(ctx.db, userId, month);
 
       await ctx.db.transaction(async (tx) => {
-        const household = await lockHousehold(tx, userId);
-        const { name, sharedId } = await getOwnCategory(tx, userId, id);
-        if (household && sharedId) {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: `You share "${name}" with ${household.partner.name}. Stop sharing it under Household first.`,
-          });
-        }
         await tx.update(category).set({ archivedAt: new Date() }).where(eq(category.id, id));
         if (budgets.byCategory.has(id)) {
           await setBudget(tx, { userId, categoryId: id, month, amountCents: null });
@@ -75,14 +67,15 @@ export const categoryRouter = createTRPCRouter({
     }),
 });
 
-function listActive(db: Database, userId: string) {
-  return db
+async function listActive(db: Database, userId: string) {
+  const rows = await db
     .select({
       id: category.id,
       name: category.name,
       icon: category.icon,
       color: category.color,
-      isShared: sql<boolean>`${category.sharedId} is not null`,
+      /** Whether the expenses you add here start out shared. */
+      startsShared: category.startsShared,
       // A new category counts as just used, so it shows up first when adding an expense.
       lastUsedAt: sql`coalesce(max(${transaction.createdAt}), ${category.createdAt})`.mapWith(
         category.createdAt,
@@ -97,6 +90,9 @@ function listActive(db: Database, userId: string) {
     .where(and(eq(category.userId, userId), isNull(category.archivedAt)))
     .groupBy(category.id)
     .orderBy(asc(category.position), asc(category.name));
+  // App builds from before expenses were shared one by one call it isShared.
+  // Remove once the phones have a newer build.
+  return rows.map((row) => ({ ...row, isShared: row.startsShared }));
 }
 
 async function assertNameIsFree(db: Database, userId: string, name: string, exceptId?: string) {

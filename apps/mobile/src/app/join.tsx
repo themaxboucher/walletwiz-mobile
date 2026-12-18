@@ -63,8 +63,8 @@ function JoinForm({ linkCode = '' }: { linkCode?: string }) {
         }}
       />
       <Text className="text-center leading-6 text-muted-foreground">
-        From today, you’ll both see and split what either of you spends on groceries. Everything
-        before today stays private.
+        New grocery expenses will start out shared and split between you. Everything else stays
+        private unless you share it, and so does everything from before today.
       </Text>
       {join.error ? <ErrorBox message={errorMessage(join.error)} /> : null}
       <PrimaryButton

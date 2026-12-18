@@ -13,7 +13,7 @@ import type { DatabaseSession } from './database';
 
 export interface Household {
   id: string;
-  /** Expenses dated earlier aren't shared. */
+  /** The day they linked. */
   startsOn: string;
   partner: { id: string; name: string };
 }
@@ -39,9 +39,8 @@ export async function getHousehold(db: DatabaseSession, userId: string): Promise
 }
 
 /**
- * Call first in a database transaction that changes shared expenses, payments or
- * categories. The two members then take turns, so the balance one of them acts on
- * can't change halfway.
+ * Call first in a database transaction that changes shared expenses or payments. The
+ * two members then take turns, so the balance one of them acts on can't change halfway.
  */
 export async function lockHousehold(
   db: DatabaseSession,
@@ -63,10 +62,11 @@ export async function lockHousehold(
 
 export async function requireHousehold(db: DatabaseSession, userId: string) {
   const found = await lockHousehold(db, userId);
-  if (!found) {
-    throw new TRPCError({ code: 'CONFLICT', message: 'You’re not linked with anyone right now.' });
-  }
-  return found;
+  return found ?? throwNotLinked();
+}
+
+export function throwNotLinked(): never {
+  throw new TRPCError({ code: 'CONFLICT', message: 'You’re not linked with anyone right now.' });
 }
 
 /** What the partner owes the user. Negative if the user owes the partner. */

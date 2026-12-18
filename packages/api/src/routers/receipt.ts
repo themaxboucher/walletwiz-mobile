@@ -102,12 +102,15 @@ export const receiptRouter = createTRPCRouter({
         }
         await replaceItems(tx, id, items);
         if (found.transactionId) {
-          const isNewToPartner = await updateExpense(tx, userId, found.transactionId, expense);
-          return { id: found.transactionId, isNewToPartner };
+          const becameShared = await updateExpense(tx, userId, found.transactionId, expense);
+          return {
+            id: found.transactionId,
+            newToPartner: becameShared ? ('shared' as const) : null,
+          };
         }
         const transactionId = await createExpense(tx, userId, expense);
         await tx.update(receipt).set({ status: 'saved', transactionId }).where(eq(receipt.id, id));
-        return { id: transactionId, isNewToPartner: true };
+        return { id: transactionId, newToPartner: 'added' as const };
       });
       ctx.runInBackground(() => notifyAboutExpense(ctx.db, { ...saved, changedBy: userId }));
     }),

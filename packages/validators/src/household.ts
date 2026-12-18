@@ -16,7 +16,7 @@ export const joinHouseholdSchema = z.object({
     .string()
     .transform(normalizeInviteCode)
     .pipe(z.string().length(INVITE_CODE_LENGTH, `Codes have ${INVITE_CODE_LENGTH} characters`)),
-  /** Sharing starts on this day: the user's own calendar date, 'YYYY-MM-DD'. */
+  /** The day you link: the user's own calendar date, 'YYYY-MM-DD'. */
   today: z.iso.date(),
 });
 

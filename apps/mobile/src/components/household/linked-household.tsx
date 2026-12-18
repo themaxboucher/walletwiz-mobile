@@ -34,13 +34,14 @@ export function LinkedHousehold({ household }: { household: Household }) {
     <>
       <BalanceCard household={household} />
       <Payments partner={partner} />
-      <SharedCategories partner={partner} />
+      <SharedByDefault partner={partner} />
       <Unlink household={household} partner={partner} />
     </>
   );
 }
 
-function SharedCategories({ partner }: { partner: string }) {
+/** Which categories your new expenses start out shared in. Your partner has their own. */
+function SharedByDefault({ partner }: { partner: string }) {
   const { colors } = useThemeColors();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -51,7 +52,7 @@ function SharedCategories({ partner }: { partner: string }) {
       onMutate: ({ categoryId, shared }) => {
         queryClient.setQueryData(trpc.category.list.queryKey(), (list) =>
           list?.map((category) =>
-            category.id === categoryId ? { ...category, isShared: shared } : category,
+            category.id === categoryId ? { ...category, startsShared: shared } : category,
           ),
         );
       },
@@ -64,7 +65,7 @@ function SharedCategories({ partner }: { partner: string }) {
 
   return (
     <View className="gap-3">
-      <SectionTitle>Shared categories</SectionTitle>
+      <SectionTitle>Shared by default</SectionTitle>
       {categories.data ? (
         <View className="rounded-2xl bg-card py-1">
           {categories.data.map((category) => (
@@ -75,9 +76,9 @@ function SharedCategories({ partner }: { partner: string }) {
               </Text>
               <Switch
                 className="self-center"
-                accessibilityLabel={`Share ${category.name}`}
+                accessibilityLabel={`Share ${category.name} by default`}
                 trackColor={{ true: colors.primary }}
-                value={category.isShared}
+                value={category.startsShared}
                 onValueChange={(shared) => setShared.mutate({ categoryId: category.id, shared })}
               />
             </View>
@@ -87,7 +88,7 @@ function SharedCategories({ partner }: { partner: string }) {
         <LoadingOrError queries={[categories]} />
       )}
       <Text className="px-1 text-sm leading-5 text-muted-foreground">
-        {`You and ${partner} both see new expenses in these categories. Past expenses stay as they are when you change this.`}
+        {`New expenses you add in these categories start out shared with ${partner}. You can change it on each expense. ${partner} has their own settings.`}
       </Text>
     </View>
   );

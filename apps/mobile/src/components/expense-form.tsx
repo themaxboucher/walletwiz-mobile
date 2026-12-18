@@ -28,7 +28,7 @@ export function ExpenseForm({
   const fields = useExpenseFields(expense);
 
   const { categoryId, date, storeName, note } = fields;
-  const split = useSplit({ expense, categoryId, date, totalCents: amountCents });
+  const split = useSplit({ expense, categoryId, totalCents: amountCents });
   const problem = findProblem(amountCents, categoryId, split);
 
   function save() {

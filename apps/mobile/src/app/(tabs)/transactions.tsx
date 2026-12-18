@@ -1,4 +1,4 @@
-import { BillFilled, SearchFilled } from '@mingcute/react-native/core-filled';
+import { BillFilled, GroupFilled, SearchFilled } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -22,10 +22,11 @@ import { useRefreshControl } from '@/lib/use-refresh-control';
 import { cn } from '@/lib/utils';
 
 export default function TransactionsScreen() {
-  // Month and category live in the route so Home can open a filtered list.
-  const params = useLocalSearchParams<{ month?: string; categoryId?: string }>();
+  // Month and filters live in the route so Home can open a filtered list.
+  const params = useLocalSearchParams<{ month?: string; categoryId?: string; shared?: string }>();
   const month = params.month || currentMonth();
   const categoryId = params.categoryId || undefined;
+  const onlyShared = !!params.shared;
   const [search, setSearch] = useState('');
 
   const insets = useSafeAreaInsets();
@@ -38,7 +39,9 @@ export default function TransactionsScreen() {
   const all = transactions.data ?? [];
   const visible = all.filter(
     (transaction) =>
-      (!categoryId || transaction.category.id === categoryId) && matchesSearch(transaction, search),
+      (!categoryId || transaction.category.id === categoryId) &&
+      (!onlyShared || transaction.partnerName !== null) &&
+      matchesSearch(transaction, search),
   );
 
   // Categories used this month, plus the active filter so it can be switched off.
@@ -47,6 +50,7 @@ export default function TransactionsScreen() {
   if (filtered) {
     usedCategories.set(filtered.id, filtered);
   }
+  const hasShared = onlyShared || all.some(({ partnerName }) => partnerName !== null);
 
   return (
     <SectionList
@@ -64,8 +68,16 @@ export default function TransactionsScreen() {
           <ScreenTitle title="Transactions" />
           <MonthSwitcher month={month} />
           <SearchField value={search} onChange={setSearch} />
-          {usedCategories.size > 0 ? (
+          {hasShared || usedCategories.size > 0 ? (
             <ChipRow>
+              {hasShared ? (
+                <Chip
+                  label="Shared"
+                  selected={onlyShared}
+                  leading={<Icon as={GroupFilled} size={16} className="text-muted-foreground" />}
+                  onPress={() => router.setParams({ shared: onlyShared ? '' : 'true' })}
+                />
+              ) : null}
               {[...usedCategories.values()].map((category) => {
                 const selected = category.id === categoryId;
                 return (
@@ -102,7 +114,7 @@ export default function TransactionsScreen() {
             <EmptyState
               icon={SearchFilled}
               title="No matches"
-              description="Try another search or category."
+              description="Try another search or filter."
             />
           )}
         </View>

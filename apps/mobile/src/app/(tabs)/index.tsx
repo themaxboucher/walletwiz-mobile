@@ -167,7 +167,7 @@ function CategoriesSection({
             onPress={() =>
               router.navigate({
                 pathname: '/transactions',
-                params: { month, categoryId: category.id },
+                params: { month, categoryId: category.id, shared: '' },
               })
             }
           />
@@ -189,7 +189,7 @@ function RecentSection({ transactions }: { transactions: RouterOutputs['transact
         onAction={() =>
           router.navigate({
             pathname: '/transactions',
-            params: { month: currentMonth(), categoryId: '' },
+            params: { month: currentMonth(), categoryId: '', shared: '' },
           })
         }
       />

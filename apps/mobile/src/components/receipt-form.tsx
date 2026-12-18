@@ -50,16 +50,10 @@ export function ReceiptForm({
     storeName: receipt.storeName,
     date: receipt.date,
     note: receipt.expense?.note,
-    paidByYou: receipt.expense?.paidByYou,
   });
 
   const { categoryId, date, storeName, note } = fields;
-  const split = useSplit({
-    expense: receipt.expense,
-    categoryId,
-    date,
-    totalCents: amountCents,
-  });
+  const split = useSplit({ expense: receipt.expense, categoryId, totalCents: amountCents });
   const hasUnnamedItem = items.some(({ name }) => !name.trim());
   const problem = hasUnnamedItem ? 'Name every item' : findProblem(amountCents, categoryId, split);
   const sums = addUp(receipt, items);

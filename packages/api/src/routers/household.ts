@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, gt, inArray, sql } from '@walletwiz/db';
+import { and, desc, eq, gt, inArray, isNull, sql } from '@walletwiz/db';
 import {
   category,
   household,
@@ -18,10 +18,9 @@ import {
 } from '@walletwiz/validators';
 import { z } from 'zod';
 
-import { addDefaultCategoriesIfNew } from '../lib/categories';
+import { addDefaultCategoriesIfNew, getOwnCategory } from '../lib/categories';
 import type { DatabaseSession } from '../lib/database';
 import { getBalanceCents, getHousehold, requireHousehold } from '../lib/household';
-import { shareCategory, shareGroceries, stopSharingCategory } from '../lib/shared-categories';
 import { createTRPCRouter, protectedProcedure } from '../trpc';
 
 const INVITE_DAYS = 7;
@@ -76,7 +75,7 @@ export const householdRouter = createTRPCRouter({
     return invite;
   }),
 
-  /** Links you with the person who made the code, and shares your groceries. */
+  /** Links you with the person who made the code. Groceries start out shared for both. */
   join: protectedProcedure.input(joinHouseholdSchema).mutation(({ ctx, input: { code, today } }) =>
     ctx.db.transaction(async (tx) => {
       const userId = ctx.session.user.id;
@@ -128,22 +127,28 @@ export const householdRouter = createTRPCRouter({
 
       await addDefaultCategoriesIfNew(tx, you.id);
       await addDefaultCategoriesIfNew(tx, partner.id);
-      await shareGroceries(tx, partner, you);
+      await tx
+        .update(category)
+        .set({ startsShared: true })
+        .where(
+          and(
+            inArray(category.userId, [you.id, partner.id]),
+            eq(category.isGroceries, true),
+            isNull(category.archivedAt),
+          ),
+        );
     }),
   ),
 
-  /** Shares a category from now on, or makes it private again for both people. */
+  /** Whether the expenses you add in a category start out shared. Only changes yours. */
   setShared: protectedProcedure
     .input(z.object({ categoryId: z.uuid(), shared: z.boolean() }))
     .mutation(({ ctx, input: { categoryId, shared } }) =>
       ctx.db.transaction(async (tx) => {
         const userId = ctx.session.user.id;
-        const { partner } = await requireHousehold(tx, userId);
-        if (shared) {
-          await shareCategory(tx, userId, partner, categoryId);
-        } else {
-          await stopSharingCategory(tx, userId, categoryId);
-        }
+        await requireHousehold(tx, userId);
+        await getOwnCategory(tx, userId, categoryId);
+        await tx.update(category).set({ startsShared: shared }).where(eq(category.id, categoryId));
       }),
     ),
 
@@ -212,7 +217,7 @@ export const householdRouter = createTRPCRouter({
       }
       await tx
         .update(category)
-        .set({ sharedId: null })
+        .set({ startsShared: false })
         .where(inArray(category.userId, [userId, partner.id]));
       await tx.delete(householdMember).where(eq(householdMember.householdId, id));
     }),

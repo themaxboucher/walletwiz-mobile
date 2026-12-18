@@ -9,7 +9,7 @@ import { createdAt } from './columns';
 /** Kept after the members unlink, because past expenses still point to it. */
 export const household = pgTable('household', {
   id: uuid('id').primaryKey().defaultRandom(),
-  // The day they linked. Expenses dated earlier aren't shared.
+  // The day they linked.
   startsOn: date('starts_on').notNull(),
   createdAt: createdAt(),
 });

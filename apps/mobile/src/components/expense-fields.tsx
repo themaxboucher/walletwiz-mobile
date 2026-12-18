@@ -32,8 +32,6 @@ interface InitialFields {
   storeName?: string | null;
   date?: string | null;
   note?: string | null;
-  /** False if your partner paid for this expense, so you can't make it private. */
-  paidByYou?: boolean;
 }
 
 /** State of everything about an expense except its amount and split. Render it with ExpenseFields. */
@@ -48,11 +46,7 @@ export function useExpenseFields(initial: InitialFields = {}) {
   const [note, setNote] = useState(initial.note ?? '');
   const [idsBeforeNew, setIdsBeforeNew] = useState<string[]>();
 
-  const canBePrivate = initial.paidByYou ?? true;
-  const choices = categoryChoices(
-    (categories.data ?? []).filter(({ isShared }) => isShared || canBePrivate),
-    initial.category,
-  );
+  const choices = categoryChoices(categories.data ?? [], initial.category);
 
   // A category created with the New chip is picked as soon as it arrives.
   const created = idsBeforeNew && choices.find(({ id }) => !idsBeforeNew.includes(id));
@@ -80,7 +74,7 @@ export function useExpenseFields(initial: InitialFields = {}) {
       router.push('/category-edit');
     },
     categories,
-    canAddCategory: !!categories.data && canBePrivate,
+    canAddCategory: !!categories.data,
     categoryChoices: choices,
     storeChoices: matchingStores(stores.data ?? [], storeName),
     knownStore,
@@ -141,7 +135,7 @@ export function ExpenseFields({
       ) : null}
 
       <View className="rounded-2xl bg-card">
-        {split.input ? <SplitFields split={split} /> : null}
+        {split.isLinked ? <SplitFields split={split} /> : null}
         <FieldRow icon={<RowIcon icon={StoreFilled} />}>
           <RowInput
             value={fields.storeName}
@@ -181,6 +175,7 @@ export function findProblem(
 ) {
   if (amountCents <= 0) return 'Enter an amount';
   if (!categoryId) return 'Pick a category';
+  if (split.isLoading) return 'Loading…';
   if (split.isOverTotal) return 'Lower your share';
   return null;
 }

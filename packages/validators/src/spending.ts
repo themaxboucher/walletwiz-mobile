@@ -11,7 +11,7 @@ export const amountCentsSchema = z
 /** A calendar month, 'YYYY-MM'. */
 export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use the format YYYY-MM');
 
-/** How an expense in a shared category is divided. */
+/** How a shared expense is divided. */
 export const splitSchema = z.object({
   /** False if your partner paid. */
   paidByYou: z.boolean(),
@@ -32,7 +32,7 @@ export const transactionInputSchema = z.object({
   date: z.iso.date(),
   storeName: z.string().trim().max(60, 'Keep the store name under 60 characters'),
   note: z.string().trim().max(200, 'Keep the note under 200 characters'),
-  /** Ignored in private categories. Null in a shared one means you paid and it's split evenly. */
+  /** Null makes the expense private. */
   split: splitSchema.nullable(),
 });
 export type TransactionInput = z.infer<typeof transactionInputSchema>;

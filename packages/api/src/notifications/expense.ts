@@ -19,7 +19,16 @@ import { getPushTokens, sendPush } from './push';
  */
 export async function notifyAboutExpense(
   db: Database,
-  { id, changedBy, isNewToPartner }: { id: string; changedBy: string; isNewToPartner: boolean },
+  {
+    id,
+    changedBy,
+    newToPartner,
+  }: {
+    id: string;
+    changedBy: string;
+    /** Why the partner sees it for the first time, if they do. */
+    newToPartner: 'added' | 'shared' | null;
+  },
 ) {
   const shares = await db
     .select({
@@ -43,11 +52,11 @@ export async function notifyAboutExpense(
 
   const changer = shares.find(({ userId }) => userId === changedBy);
   const partner = shares.find(({ userId }) => userId !== changedBy);
-  if (isNewToPartner && changer && partner) {
+  if (newToPartner && changer && partner) {
     const { currency, totalCents, shareCents, storeName, receiptId } = partner;
     const place = storeName ? ` at ${storeName}` : '';
     await sendPush(db, await getPushTokens(db, partner.userId), {
-      title: `${firstName(changer.userName)} added ${formatMoney(totalCents, currency)}${place}`,
+      title: `${firstName(changer.userName)} ${newToPartner} ${formatMoney(totalCents, currency)}${place}`,
       body: `${partner.category.name} · Your share is ${formatMoney(shareCents, currency)}`,
       url: receiptId ? `/receipt/${receiptId}` : `/expense/${id}`,
     });

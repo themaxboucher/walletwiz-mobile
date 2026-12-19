@@ -1,6 +1,7 @@
 import { File } from 'expo-file-system';
-import { Image, Pressable } from 'react-native';
+import { Image } from 'react-native';
 
+import { Pressable } from '@/components/ui/pressable';
 import { cn } from '@/lib/utils';
 
 /** A receipt photo. Tapping it opens the phone's own viewer, where you can zoom in. */

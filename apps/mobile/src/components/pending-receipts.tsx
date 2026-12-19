@@ -7,10 +7,11 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { SectionTitle } from '@/components/screen';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { formatMoney } from '@/lib/format';
 import { type QueuedReceipt, useReceiptQueue } from '@/lib/receipt-queue';

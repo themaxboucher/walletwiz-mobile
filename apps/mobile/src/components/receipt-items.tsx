@@ -2,7 +2,7 @@ import { AddFilled, DownFilled, UpFilled } from '@mingcute/react-native/core-fil
 import { ITEM_SUB_CATEGORIES, type ReceiptItemInput } from '@walletwiz/validators';
 import { randomUUID } from 'expo-crypto';
 import { Fragment, type ReactNode, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Chip, ChipRow } from '@/components/chip';
 import { MoneyInput } from '@/components/money-input';
@@ -10,6 +10,7 @@ import { SectionTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { formatMoney } from '@/lib/format';
 import { useCurrency } from '@/lib/use-currency';

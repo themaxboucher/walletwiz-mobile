@@ -1,19 +1,14 @@
 import { useState } from 'react';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmailForm, type AuthMode } from '@/components/auth/email-form';
 import { SocialButtons } from '@/components/auth/social-buttons';
 import { ErrorBox } from '@/components/feedback';
 import { LogoMark } from '@/components/logo';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { haptics } from '@/lib/haptics';
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
@@ -21,6 +16,11 @@ export default function SignInScreen() {
   const [error, setError] = useState('');
 
   const isSignUp = mode === 'sign-up';
+
+  function showError(message: string) {
+    setError(message);
+    if (message) haptics.error();
+  }
 
   return (
     // Top padding outside the scroll view, so the form never scrolls under the clock.
@@ -48,9 +48,9 @@ export default function SignInScreen() {
         </View>
 
         <View className="gap-5">
-          <SocialButtons onError={setError} />
+          <SocialButtons onError={showError} />
           {/* key resets the form fields when switching modes */}
-          <EmailForm key={mode} mode={mode} onError={setError} />
+          <EmailForm key={mode} mode={mode} onError={showError} />
           {error ? <ErrorBox message={error} /> : null}
         </View>
 

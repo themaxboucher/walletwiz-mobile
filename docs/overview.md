@@ -75,6 +75,13 @@ The app asks for permission when there's something to hear about (after a scan, 
 - The logo and the home screen icon follow the primary color. iOS shows its own message each time the icon changes, which the app can't turn off. Each icon has a light and a dark version, and iOS picks one from the phone's Home Screen settings, not from the app's theme. The launch screen is part of the build, so its logo is always green.
 - Budget meters use the primary color too, whichever it is, and turn red only when you've spent more than the budget.
 
+### Haptics
+
+- Rows, tabs, links and choices give a faint tick, and buttons a light tap. Dragging across the spending chart ticks at each day.
+- Saving gives the success haptic once the server has it, never at the press, so the save button itself is silent. Success also plays when a receipt you have open has been read.
+- A question before removing something gives a warning, and a light tap follows once it's gone. Anything that fails gives an error.
+- There's no setting for it. iOS adds its own haptics to switches and pickers, and turns all of them off in Low Power Mode or when System Haptics is off.
+
 ### Without a connection
 
 Only scanning and changing the appearance work. Everything else comes from the server. Between launches, the app keeps only your sign-in, the appearance, the receipt queue and copies of receipt photos.
@@ -161,6 +168,7 @@ The model is called through OpenRouter, only with providers that don't keep the 
 - Any successful mutation refreshes every query (`apps/mobile/src/lib/trpc.tsx`), so don't invalidate them one by one.
 - Register a new screen inside the signed-in `Stack.Protected` in `apps/mobile/src/app/_layout.tsx`. Otherwise it opens without signing in. Tabs and pushed pages use `Screen`, and sheets use `ModalScreen`.
 - The month and filters are route params, and tabs remember theirs. Pass all of them when opening Transactions from another screen, with `''` to clear one.
+- Import `Pressable` from `components/ui/pressable.tsx`, not from React Native: it and `Button` come with their haptic. Give them `silent` when the press leads straight to another one, such as a save or a question. Play others through `lib/haptics.ts`, and ask before removing something with `confirmRemoval`. A failed mutation already plays the error haptic (`lib/trpc.tsx`).
 - Use color classes such as `bg-card` and `text-muted-foreground`, which handle light, dark and the primary color. Where a plain color string is needed, take it from `useThemeColors`. A text field also needs `selection:text-primary`, or its cursor and selected text stay iOS blue. A new or changed color goes in both `global.css` and `lib/theme.ts`.
 - `assets/app-icons` has `icon.png` redrawn in the light and dark shade of each primary color. The light ones have a soft gradient behind the logo. The dark ones are transparent, because iOS adds a dark gradient itself, and `tinted.png` is shared by all. Adding or changing a primary color means new icons there, listed in `app.config.ts`.
 - Icons are MingCute, filled style, from `@mingcute/react-native/core-filled`. Category icons are stored under Lucide names and mapped in `apps/mobile/src/lib/categories.ts`.

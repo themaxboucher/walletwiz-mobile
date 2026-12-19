@@ -11,12 +11,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { evenShareCents, type Split } from '@walletwiz/validators';
 import { useState } from 'react';
-import { Keyboard, Pressable, Switch, View } from 'react-native';
+import { Keyboard, Switch, View } from 'react-native';
 
 import { FieldRow, RowDivider, RowIcon } from '@/components/list-row';
 import { MoneyInput } from '@/components/money-input';
 import { Segments } from '@/components/segments';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { firstName, formatMoney } from '@/lib/format';
 import { useTRPC } from '@/lib/trpc';

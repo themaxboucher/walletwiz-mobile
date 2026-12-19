@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { Fragment, useEffect, useState } from 'react';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import { Alert, Switch, View } from 'react-native';
 
 import { BalanceCard } from '@/components/balance-card';
 import { CategoryBadge } from '@/components/category-badge';
@@ -9,10 +9,13 @@ import { ErrorBox, LoadingOrError } from '@/components/feedback';
 import { ShowMoreRow } from '@/components/list-row';
 import { SectionTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { confirmRemoval } from '@/lib/confirm';
 import { fullDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { firstName, formatMoney } from '@/lib/format';
+import { haptics } from '@/lib/haptics';
 import { askForNotifications } from '@/lib/notifications';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
@@ -98,7 +101,9 @@ function Payments({ partner }: { partner: string }) {
   const currency = useCurrency();
   const trpc = useTRPC();
   const payments = useQuery(trpc.household.payments.queryOptions());
-  const deletePayment = useMutation(trpc.household.deletePayment.mutationOptions());
+  const deletePayment = useMutation(
+    trpc.household.deletePayment.mutationOptions({ onSuccess: () => haptics.tap() }),
+  );
   const [showAll, setShowAll] = useState(false);
 
   if (!payments.data?.length) {
@@ -108,10 +113,12 @@ function Payments({ partner }: { partner: string }) {
   const hiddenCount = payments.data.length - shown.length;
 
   function confirmDelete(id: string) {
-    Alert.alert('Delete this payment?', 'The amount will be owed again.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deletePayment.mutate({ id }) },
-    ]);
+    confirmRemoval({
+      title: 'Delete this payment?',
+      message: 'The amount will be owed again.',
+      action: 'Delete',
+      onConfirm: () => deletePayment.mutate({ id }),
+    });
   }
 
   return (
@@ -125,6 +132,7 @@ function Payments({ partner }: { partner: string }) {
             <Pressable
               role="button"
               accessibilityHint="Deletes the payment"
+              silent
               className="min-h-[60px] flex-row items-center gap-3 px-4 py-2.5 active:opacity-60"
               onPress={() => confirmDelete(id)}
             >
@@ -150,21 +158,23 @@ function Payments({ partner }: { partner: string }) {
 
 function Unlink({ household, partner }: { household: Household; partner: string }) {
   const trpc = useTRPC();
-  const unlink = useMutation(trpc.household.unlink.mutationOptions());
+  const unlink = useMutation(
+    trpc.household.unlink.mutationOptions({ onSuccess: () => haptics.tap() }),
+  );
 
   function confirmUnlink() {
     if (household.balanceCents !== 0) {
+      haptics.warning();
       Alert.alert('Settle up first', `You can unlink once you and ${partner} are even.`);
       return;
     }
-    Alert.alert(
-      `Unlink from ${partner}?`,
-      'You’ll stop sharing new expenses. You both keep your share of past ones, but can’t change them anymore.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Unlink', style: 'destructive', onPress: () => unlink.mutate() },
-      ],
-    );
+    confirmRemoval({
+      title: `Unlink from ${partner}?`,
+      message:
+        'You’ll stop sharing new expenses. You both keep your share of past ones, but can’t change them anymore.',
+      action: 'Unlink',
+      onConfirm: () => unlink.mutate(),
+    });
   }
 
   return (
@@ -175,6 +185,7 @@ function Unlink({ household, partner }: { household: Household; partner: string 
       </Text>
       <Button
         variant="ghost"
+        silent
         disabled={unlink.isPending || unlink.isSuccess}
         onPress={confirmUnlink}
       >

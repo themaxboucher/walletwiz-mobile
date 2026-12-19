@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
 import { LastChange } from '@/components/last-change';
@@ -13,7 +12,9 @@ import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { ReceiptForm } from '@/components/receipt-form';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { confirmRemoval } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { useReceiptPhotos } from '@/lib/receipt-photos';
 import { discardQueuedReceipt, type QueuedReceipt, useReceiptQueue } from '@/lib/receipt-queue';
 import { useTRPC } from '@/lib/trpc';
@@ -26,10 +27,12 @@ export default function ReceiptScreen() {
   // Keeps showing a discarded receipt while the sheet closes.
   const [discarded, setDiscarded] = useState<QueuedReceipt>();
   const queued = discarded ?? queue.find((receipt) => receipt.id === id);
+  useFinishedHaptic(queued?.status);
 
   function discard(receipt: QueuedReceipt) {
     setDiscarded(receipt);
     discardQueuedReceipt(receipt.id);
+    haptics.tap();
     router.back();
   }
 
@@ -67,15 +70,20 @@ const CLOSE_HINT = 'You can close this. It’ll be on Home when it’s ready.';
 function UploadedReceipt({ id }: { id: string }) {
   const trpc = useTRPC();
 
-  const close = () => router.back();
+  const onRemoved = () => {
+    haptics.tap();
+    router.back();
+  };
   const retry = useMutation(trpc.receipt.retry.mutationOptions());
-  const discard = useMutation(trpc.receipt.discard.mutationOptions({ onSuccess: close }));
-  const deleteExpense = useMutation(trpc.transaction.delete.mutationOptions({ onSuccess: close }));
+  const discard = useMutation(trpc.receipt.discard.mutationOptions({ onSuccess: onRemoved }));
+  const deleteExpense = useMutation(
+    trpc.transaction.delete.mutationOptions({ onSuccess: onRemoved }),
+  );
   const save = useMutation(
     trpc.receipt.save.mutationOptions({
       onSuccess: () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        close();
+        haptics.success();
+        router.back();
       },
     }),
   );
@@ -92,6 +100,8 @@ function UploadedReceipt({ id }: { id: string }) {
       },
     ),
   );
+
+  useFinishedHaptic(receipt.data?.status);
 
   if (!receipt.data) {
     return <LoadingOrError queries={[receipt]} />;
@@ -135,12 +145,15 @@ function UploadedReceipt({ id }: { id: string }) {
           {removeError ? <ErrorBox message={errorMessage(removeError)} /> : null}
           <Button
             variant="ghost"
+            silent
             disabled={isRemoving}
             onPress={() =>
               expense
-                ? confirm('Delete this expense?', 'Delete', () =>
-                    deleteExpense.mutate({ id: expense.id }),
-                  )
+                ? confirmRemoval({
+                    title: 'Delete this expense?',
+                    action: 'Delete',
+                    onConfirm: () => deleteExpense.mutate({ id: expense.id }),
+                  })
                 : confirmDiscard(() => discard.mutate({ id }))
             }
           >
@@ -204,7 +217,7 @@ function ReceiptProgress({
           <Text className="text-center leading-6 text-muted-foreground">{description}</Text>
         </View>
       </View>
-      <Button variant="ghost" onPress={() => confirmDiscard(onDiscard)}>
+      <Button variant="ghost" silent onPress={() => confirmDiscard(onDiscard)}>
         <Text className="font-semibold text-destructive">Discard receipt</Text>
       </Button>
     </View>
@@ -212,12 +225,21 @@ function ReceiptProgress({
 }
 
 function confirmDiscard(onConfirm: () => void) {
-  confirm('Discard this receipt?', 'Discard', onConfirm);
+  confirmRemoval({ title: 'Discard this receipt?', action: 'Discard', onConfirm });
 }
 
-function confirm(question: string, action: string, onConfirm: () => void) {
-  Alert.alert(question, 'This can’t be undone.', [
-    { text: 'Cancel', style: 'cancel' },
-    { text: action, style: 'destructive', onPress: onConfirm },
-  ]);
+/** Tells you to look back at the phone when the receipt on screen is ready or didn't work. */
+function useFinishedHaptic(
+  status: QueuedReceipt['status'] | RouterOutputs['receipt']['byId']['status'] | undefined,
+) {
+  const previous = useRef(status);
+  useEffect(() => {
+    const wasBusy = previous.current === 'uploading' || previous.current === 'processing';
+    previous.current = status;
+    if (wasBusy && status === 'needs_review') {
+      haptics.success();
+    } else if (wasBusy && (status === 'failed' || status === 'rejected')) {
+      haptics.error();
+    }
+  }, [status]);
 }

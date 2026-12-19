@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -13,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { today } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { firstName, formatMoney } from '@/lib/format';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 import { useCurrency } from '@/lib/use-currency';
 
@@ -45,7 +45,7 @@ function SettleUpForm({ household }: { household: Household }) {
   const settleUp = useMutation(
     trpc.household.settleUp.mutationOptions({
       onSuccess: () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptics.success();
         router.back();
       },
     }),
@@ -76,6 +76,7 @@ function SettleUpForm({ household }: { household: Household }) {
           label={settleLabel(amountCents, owedCents, currency)}
           loading={settleUp.isPending || settleUp.isSuccess}
           disabled={amountCents <= 0 || amountCents > owedCents}
+          silent
           onPress={() => settleUp.mutate({ paidByYou, amountCents, date: today() })}
         />
       </View>

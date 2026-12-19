@@ -118,6 +118,7 @@ export function ReceiptForm({
           label={problem ?? 'Save'}
           loading={saving}
           disabled={problem !== null}
+          silent
           onPress={save}
         />
       </View>

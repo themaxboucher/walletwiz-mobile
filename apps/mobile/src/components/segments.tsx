@@ -1,6 +1,6 @@
-import * as Haptics from 'expo-haptics';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -29,10 +29,7 @@ export function Segments<Value>({
               // No shadow: NativeWind can't add one to a view that's already on screen.
               selected && 'bg-card dark:bg-border',
             )}
-            onPress={() => {
-              Haptics.selectionAsync();
-              onChange(option.value);
-            }}
+            onPress={() => onChange(option.value)}
           >
             <Text
               numberOfLines={1}

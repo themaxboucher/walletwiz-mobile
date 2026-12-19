@@ -1,10 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_CATEGORIES } from '@walletwiz/validators';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Chip, ChipRow } from '@/components/chip';
@@ -15,10 +14,13 @@ import { PrimaryButton } from '@/components/primary-button';
 import { SectionTitle } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { categoryColor, categoryIcon } from '@/lib/categories';
+import { confirmRemoval } from '@/lib/confirm';
 import { currentMonth } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 import { useThemeColors } from '@/lib/use-theme-colors';
 import { cn } from '@/lib/utils';
@@ -60,10 +62,17 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
   );
   const hasName = name.trim() !== '';
 
-  const closeOnSuccess = { onSuccess: () => router.back() };
-  const create = useMutation(trpc.category.create.mutationOptions(closeOnSuccess));
-  const update = useMutation(trpc.category.update.mutationOptions(closeOnSuccess));
-  const archive = useMutation(trpc.category.archive.mutationOptions(closeOnSuccess));
+  const onSaved = () => {
+    haptics.success();
+    router.back();
+  };
+  const onArchived = () => {
+    haptics.tap();
+    router.back();
+  };
+  const create = useMutation(trpc.category.create.mutationOptions({ onSuccess: onSaved }));
+  const update = useMutation(trpc.category.update.mutationOptions({ onSuccess: onSaved }));
+  const archive = useMutation(trpc.category.archive.mutationOptions({ onSuccess: onArchived }));
   const mutations = [create, update, archive];
   const busy = mutations.some(({ isPending, isSuccess }) => isPending || isSuccess);
   const error = mutations.find((mutation) => mutation.error)?.error;
@@ -83,18 +92,13 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
   }
 
   function confirmArchive({ id, name: savedName }: Category) {
-    Alert.alert(
-      `Archive ${savedName}?`,
-      'You won’t be able to pick it for new expenses, and its budget ends this month. Past expenses keep it.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Archive',
-          style: 'destructive',
-          onPress: () => archive.mutate({ id, month: currentMonth() }),
-        },
-      ],
-    );
+    confirmRemoval({
+      title: `Archive ${savedName}?`,
+      message:
+        'You won’t be able to pick it for new expenses, and its budget ends this month. Past expenses keep it.',
+      action: 'Archive',
+      onConfirm: () => archive.mutate({ id, month: currentMonth() }),
+    });
   }
 
   return (
@@ -167,10 +171,7 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
                   )}
                   // Six per row. An exact sixth can round up and push the last one down.
                   style={{ width: '16.6%' }}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setIcon(option);
-                  }}
+                  onPress={() => setIcon(option)}
                 >
                   <OptionIcon
                     color={selected ? colors.accentForeground : colors.mutedForeground}
@@ -183,7 +184,7 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
         </View>
 
         {category ? (
-          <Button variant="ghost" disabled={busy} onPress={() => confirmArchive(category)}>
+          <Button variant="ghost" silent disabled={busy} onPress={() => confirmArchive(category)}>
             <Text className="font-semibold text-destructive">Archive category</Text>
           </Button>
         ) : null}
@@ -195,6 +196,7 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
           label={hasName ? 'Save' : 'Enter a name'}
           loading={busy}
           disabled={!hasName}
+          silent
           onPress={save}
         />
       </View>

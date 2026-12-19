@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Fragment, type ReactNode, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
@@ -11,6 +11,7 @@ import { RowDivider, RowIcon, ShowMoreRow } from '@/components/list-row';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { Screen, ScreenTitle, SectionHeader, SectionTitle } from '@/components/screen';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { currentMonth, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/format';

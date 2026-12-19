@@ -1,7 +1,7 @@
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -24,10 +24,7 @@ export function Chip({
         'h-10 flex-row items-center gap-2 rounded-full border px-3.5 active:opacity-70',
         selected ? 'border-primary bg-accent' : 'border-border bg-card',
       )}
-      onPress={() => {
-        Haptics.selectionAsync();
-        onPress();
-      }}
+      onPress={onPress}
     >
       {leading}
       <Text className={cn('text-sm font-medium', selected && 'text-accent-foreground')}>

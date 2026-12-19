@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
 import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@walletwiz/validators';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -12,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { today } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 
 /** Links you with the person who sent you a code. Invite links open it with `code`. */
@@ -33,7 +33,7 @@ function JoinForm({ linkCode = '' }: { linkCode?: string }) {
   const join = useMutation(
     trpc.household.join.mutationOptions({
       onSuccess: () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptics.success();
         router.dismissTo('/household');
       },
     }),
@@ -71,6 +71,7 @@ function JoinForm({ linkCode = '' }: { linkCode?: string }) {
         label={isComplete ? 'Link accounts' : 'Enter the code'}
         loading={join.isPending || join.isSuccess}
         disabled={!isComplete}
+        silent
         onPress={submit}
       />
     </ScrollView>

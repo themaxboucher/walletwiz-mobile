@@ -8,7 +8,7 @@ import { MAX_RECEIPT_PAGES } from '@walletwiz/validators';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, View } from 'react-native';
 
 import { ErrorBox } from '@/components/feedback';
 import { ModalScreen } from '@/components/modal-screen';
@@ -16,7 +16,9 @@ import { PhotoThumbnail } from '@/components/photo-thumbnail';
 import { PrimaryButton } from '@/components/primary-button';
 import { Button } from '@/components/ui/button';
 import { Icon, type MingCuteIcon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { haptics } from '@/lib/haptics';
 import { askForNotifications } from '@/lib/notifications';
 import { shrinkPhoto } from '@/lib/receipt-photos';
 import { queueReceipt } from '@/lib/receipt-queue';
@@ -38,6 +40,7 @@ export default function ScanScreen() {
   async function takePhoto() {
     const { granted } = await ImagePicker.requestCameraPermissionsAsync();
     setCameraBlocked(!granted);
+    if (!granted) haptics.error();
     if (granted) {
       await addPhotos(
         () => ImagePicker.launchCameraAsync({ mediaTypes: ['images'] }),
@@ -71,6 +74,7 @@ export default function ScanScreen() {
       }
     } catch {
       setProblem(failure);
+      haptics.error();
     }
     setIsAdding(false);
   }
@@ -84,6 +88,7 @@ export default function ScanScreen() {
       askForNotifications(); // To hear when it has been read.
     } catch {
       setProblem('The photos couldn’t be saved. Check that your phone has free space.');
+      haptics.error();
       setIsSubmitting(false);
     }
   }

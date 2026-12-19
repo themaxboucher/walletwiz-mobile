@@ -13,11 +13,14 @@ export function PrimaryButton({
   label,
   loading = false,
   disabled = false,
+  silent = false,
   onPress,
 }: {
   label: string;
   loading?: boolean;
   disabled?: boolean;
+  /** For an action that plays a haptic with its result, such as a save. */
+  silent?: boolean;
   onPress: () => void;
 }) {
   const { colors } = useThemeColors();
@@ -26,6 +29,7 @@ export function PrimaryButton({
       className={cn('h-[50px]', disabled && 'bg-muted opacity-100')}
       accessibilityLabel={label}
       disabled={disabled || loading}
+      silent={silent}
       onPress={onPress}
     >
       {loading ? (

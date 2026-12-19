@@ -1,8 +1,9 @@
 import { RightFilled } from '@mingcute/react-native/core-filled';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, type MingCuteIcon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 
 /** One row in a card: something on the left, a label, a value and maybe a chevron. */

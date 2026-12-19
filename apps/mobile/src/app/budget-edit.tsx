@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import type { CategoryLook } from '@/lib/categories';
 import { currentMonth, monthName } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { askForNotifications } from '@/lib/notifications';
 import { useTRPC } from '@/lib/trpc';
 
@@ -71,7 +72,10 @@ function BudgetForm({
     trpc.budget.set.mutationOptions({
       onSuccess: (_, { amountCents }) => {
         router.back();
-        if (amountCents !== null) {
+        if (amountCents === null) {
+          haptics.tap();
+        } else {
+          haptics.success();
           askForNotifications(); // To hear when the budget is almost used up.
         }
       },
@@ -103,6 +107,7 @@ function BudgetForm({
         {hadBudget ? (
           <Button
             variant="ghost"
+            silent
             disabled={saving}
             onPress={() => setBudget.mutate({ categoryId, month, amountCents: null })}
           >
@@ -116,6 +121,7 @@ function BudgetForm({
           label={amountCents > 0 ? 'Save' : 'Enter an amount'}
           loading={saving}
           disabled={amountCents <= 0}
+          silent
           onPress={() => setBudget.mutate({ categoryId, month, amountCents })}
         />
       </View>

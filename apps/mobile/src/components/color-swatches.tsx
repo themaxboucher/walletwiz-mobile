@@ -1,7 +1,8 @@
 import { CheckFilled } from '@mingcute/react-native/core-filled';
 import { CATEGORY_COLORS, type CategoryColor } from '@walletwiz/validators';
-import * as Haptics from 'expo-haptics';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Pressable } from '@/components/ui/pressable';
 
 /** The color palette in one row, with a check on the picked one. */
 export function ColorSwatches({
@@ -26,10 +27,7 @@ export function ColorSwatches({
           hitSlop={4}
           className="size-9 items-center justify-center rounded-full"
           style={{ backgroundColor: colorOf(option) }}
-          onPress={() => {
-            Haptics.selectionAsync();
-            onChange(option);
-          }}
+          onPress={() => onChange(option)}
         >
           {option === value ? <CheckFilled color={checkColor} size={18} /> : null}
         </Pressable>

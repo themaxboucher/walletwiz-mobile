@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Text } from '@/components/ui/text';
 import { daysInMonth, shortDate } from '@/lib/dates';
+import { haptics } from '@/lib/haptics';
 import { useThemeColors } from '@/lib/use-theme-colors';
 
 const HEIGHT = 120;
@@ -34,6 +35,10 @@ export function SpendingChart({
 }) {
   const { colors } = useThemeColors();
   const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    if (selectedDay !== null) haptics.tick();
+  }, [selectedDay]);
 
   const days = daysInMonth(month);
   const plotWidth = width - INSET * 2;

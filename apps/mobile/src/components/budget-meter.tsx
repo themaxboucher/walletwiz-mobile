@@ -1,6 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { CategoryLook } from '@/lib/categories';
 import { formatMoney } from '@/lib/format';

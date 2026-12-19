@@ -1,10 +1,11 @@
 import { BillFilled, EditFilled, GroupFilled } from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { formatMoney } from '@/lib/format';
 import { useCurrency } from '@/lib/use-currency';

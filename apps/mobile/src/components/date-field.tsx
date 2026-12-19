@@ -1,6 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Platform, Pressable } from 'react-native';
+import { Platform } from 'react-native';
 
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { parseDate, relativeDay, toDateString } from '@/lib/dates';
 import { useThemeColors } from '@/lib/use-theme-colors';

@@ -1,10 +1,10 @@
 import { ScanFilled } from '@mingcute/react-native/core-filled';
 import { useMutation } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 
 import { ExpenseForm } from '@/components/expense-form';
 import { ModalScreen } from '@/components/modal-screen';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 
 export default function AddExpenseScreen() {
@@ -12,7 +12,7 @@ export default function AddExpenseScreen() {
   const create = useMutation(
     trpc.transaction.create.mutationOptions({
       onSuccess: () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        haptics.success();
         router.back();
       },
     }),

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 import { useThemeColors } from '@/lib/use-theme-colors';
 
@@ -64,6 +65,7 @@ function AppleButton({ onError }: { onError: (message: string) => void }) {
   const { scheme } = useThemeColors();
 
   async function signInWithApple() {
+    haptics.tap(); // Apple's own button, so it doesn't come with one.
     try {
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [

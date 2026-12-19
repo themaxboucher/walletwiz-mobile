@@ -5,11 +5,11 @@ import {
   Home4Filled,
   Settings5Filled,
 } from '@mingcute/react-native/core-filled';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { useThemeColors } from '@/lib/use-theme-colors';
 
 export default function TabsLayout() {
@@ -24,6 +24,9 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
       }}
+      screenListeners={({ route }) => ({
+        tabPress: () => (route.name === 'plus' ? haptics.tap() : haptics.tick()),
+      })}
     >
       <Tabs.Screen
         name="index"
@@ -58,7 +61,6 @@ export default function TabsLayout() {
           // The + tab never becomes active; it opens the Add sheet instead.
           tabPress: (event) => {
             event.preventDefault();
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             router.push('/add');
           },
         }}

@@ -14,6 +14,7 @@ import superjson from 'superjson';
 import { authClient } from './auth-client';
 import { getBaseUrl } from './base-url';
 import { isApiError } from './errors';
+import { haptics } from './haptics';
 
 export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
 
@@ -29,6 +30,9 @@ export const queryClient: QueryClient = new QueryClient({
   mutationCache: new MutationCache({
     onSuccess: () => {
       queryClient.invalidateQueries();
+    },
+    onError: () => {
+      haptics.error();
     },
   }),
 });

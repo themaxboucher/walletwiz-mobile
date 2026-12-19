@@ -9,16 +9,31 @@ import { ModalScreen } from '@/components/modal-screen';
 import { PastExpense } from '@/components/past-expense';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { confirmRemoval } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { useTRPC } from '@/lib/trpc';
 
 export default function EditExpenseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const trpc = useTRPC();
 
-  const close = () => router.back();
-  const update = useMutation(trpc.transaction.update.mutationOptions({ onSuccess: close }));
-  const remove = useMutation(trpc.transaction.delete.mutationOptions({ onSuccess: close }));
+  const update = useMutation(
+    trpc.transaction.update.mutationOptions({
+      onSuccess: () => {
+        haptics.success();
+        router.back();
+      },
+    }),
+  );
+  const remove = useMutation(
+    trpc.transaction.delete.mutationOptions({
+      onSuccess: () => {
+        haptics.tap();
+        router.back();
+      },
+    }),
+  );
   const isRemoving = remove.isPending || remove.isSuccess;
 
   const expense = useQuery(
@@ -27,10 +42,11 @@ export default function EditExpenseScreen() {
   );
 
   function confirmRemove() {
-    Alert.alert('Delete this expense?', 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate({ id }) },
-    ]);
+    confirmRemoval({
+      title: 'Delete this expense?',
+      action: 'Delete',
+      onConfirm: () => remove.mutate({ id }),
+    });
   }
 
   if (expense.data && !expense.data.canEdit) {
@@ -51,7 +67,7 @@ export default function EditExpenseScreen() {
           footer={
             <>
               {remove.error ? <ErrorBox message={errorMessage(remove.error)} /> : null}
-              <Button variant="ghost" disabled={isRemoving} onPress={confirmRemove}>
+              <Button variant="ghost" silent disabled={isRemoving} onPress={confirmRemove}>
                 <Text className="font-semibold text-destructive">Delete expense</Text>
               </Button>
               <LastChange expense={expense.data} />

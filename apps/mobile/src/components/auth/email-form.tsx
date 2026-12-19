@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth-client';
+import { haptics } from '@/lib/haptics';
 
 export type AuthMode = 'sign-in' | 'sign-up';
 
@@ -42,6 +43,7 @@ export function EmailForm({
       const parsed = fieldErrors(signUpSchema, { name, email, password });
       if (parsed.errors) {
         setErrors(parsed.errors);
+        haptics.error();
         return;
       }
       await send(() => authClient.signUp.email(parsed.data));
@@ -49,6 +51,7 @@ export function EmailForm({
       const parsed = fieldErrors(signInSchema, { email, password });
       if (parsed.errors) {
         setErrors(parsed.errors);
+        haptics.error();
         return;
       }
       await send(() => authClient.signIn.email(parsed.data));
@@ -57,6 +60,7 @@ export function EmailForm({
 
   // On success the session updates and the root layout switches to the app.
   async function send(request: () => Promise<{ error: { message?: string } | null }>) {
+    haptics.tap();
     setErrors({});
     setSubmitting(true);
     const { error } = await request();
@@ -116,6 +120,7 @@ export function EmailForm({
         <PrimaryButton
           label={isSignUp ? 'Create account' : 'Sign in'}
           loading={submitting}
+          silent // It taps when it sends, not when a field is wrong.
           onPress={submit}
         />
       </View>

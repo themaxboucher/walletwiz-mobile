@@ -12,7 +12,7 @@ const NEARLY_SPENT = 0.8;
 function meterColors(used: number) {
   if (used > 1) return { track: 'bg-destructive/15', fill: 'bg-destructive' };
   if (used >= NEARLY_SPENT) return { track: 'bg-warning/15', fill: 'bg-warning' };
-  return { track: 'bg-primary/15', fill: 'bg-primary' };
+  return { track: 'bg-on-track/15', fill: 'bg-on-track' };
 }
 
 /** "$79.50 left of $400", or how far over. */

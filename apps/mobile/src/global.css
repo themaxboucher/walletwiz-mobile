@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* WalletWiz design tokens (HSL channels). Keep in sync with src/lib/theme.ts. */
+/* WalletWiz design tokens (HSL channels). Keep in sync with src/lib/theme.ts, which also
+   replaces the primary ones when another color is picked in Settings. */
 @layer base {
   :root {
     --background: 220 23% 97%;
@@ -23,6 +24,7 @@
     --destructive-foreground: 0 0% 100%;
     --warning: 36 92% 50%;
     --warning-foreground: 30 80% 12%;
+    --on-track: 153 95% 33%;
     --border: 220 14% 90%;
     --input: 220 14% 88%;
     --ring: 153 95% 33%;
@@ -48,6 +50,7 @@
     --destructive-foreground: 0 0% 100%;
     --warning: 38 92% 56%;
     --warning-foreground: 30 80% 10%;
+    --on-track: 152 74% 47%;
     --border: 220 10% 17%;
     --input: 220 10% 20%;
     --ring: 152 74% 47%;

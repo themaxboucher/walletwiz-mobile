@@ -1,4 +1,3 @@
-import { CheckFilled } from '@mingcute/react-native/core-filled';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { RouterOutputs } from '@walletwiz/api';
 import { CATEGORY_COLORS, CATEGORY_ICONS, SUGGESTED_CATEGORIES } from '@walletwiz/validators';
@@ -9,6 +8,7 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
 import { Chip, ChipRow } from '@/components/chip';
+import { ColorSwatches } from '@/components/color-swatches';
 import { ErrorBox, LoadingOrError } from '@/components/feedback';
 import { ModalScreen } from '@/components/modal-screen';
 import { PrimaryButton } from '@/components/primary-button';
@@ -142,25 +142,11 @@ function CategoryForm({ category, existing }: { category?: Category; existing: C
 
         <View className="gap-3">
           <SectionTitle>Color</SectionTitle>
-          <View className="flex-row justify-between">
-            {CATEGORY_COLORS.map((option) => (
-              <Pressable
-                key={option}
-                role="button"
-                accessibilityLabel={option}
-                accessibilityState={{ selected: option === color }}
-                hitSlop={4}
-                className="size-9 items-center justify-center rounded-full"
-                style={{ backgroundColor: categoryColor(option, scheme) }}
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setColor(option);
-                }}
-              >
-                {option === color ? <CheckFilled color="white" size={18} /> : null}
-              </Pressable>
-            ))}
-          </View>
+          <ColorSwatches
+            value={color}
+            colorOf={(option) => categoryColor(option, scheme)}
+            onChange={setColor}
+          />
         </View>
 
         <View className="gap-3">

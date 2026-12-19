@@ -6,6 +6,7 @@ import {
   ExitFilled,
   GroupFilled,
   NotificationFilled,
+  PaletteFilled,
 } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
@@ -13,15 +14,26 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ListRow, RowDivider, RowIcon } from '@/components/list-row';
+import { ColorSwatches } from '@/components/color-swatches';
+import { FieldRow, ListRow, RowDivider, RowIcon } from '@/components/list-row';
 import { Screen, ScreenTitle, SectionTitle } from '@/components/screen';
+import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { changeAppearance, useAppearance, type ThemeMode } from '@/lib/appearance';
 import { authClient } from '@/lib/auth-client';
 import { firstName, initials } from '@/lib/format';
 import { canNotify, useNotificationSetting } from '@/lib/notifications';
+import { themeColors } from '@/lib/theme';
 import { queryClient, useTRPC } from '@/lib/trpc';
+import { useThemeColors } from '@/lib/use-theme-colors';
+
+const THEME_MODES: { label: string; value: ThemeMode }[] = [
+  { label: 'System', value: 'system' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+];
 
 export default function SettingsScreen() {
   const trpc = useTRPC();
@@ -96,14 +108,10 @@ export default function SettingsScreen() {
             label="Currency"
             value={me.data?.currency ?? ''}
           />
-          <RowDivider />
-          <ListRow
-            leading={<RowIcon icon={ContrastFilled} />}
-            label="Appearance"
-            value="Matches your phone"
-          />
         </View>
       </View>
+
+      <AppearanceSection />
 
       <Button
         variant="outline"
@@ -119,5 +127,35 @@ export default function SettingsScreen() {
         WalletWiz {Constants.expoConfig?.version ?? ''}
       </Text>
     </Screen>
+  );
+}
+
+function AppearanceSection() {
+  const { mode, primaryColor } = useAppearance();
+  const { scheme, colors } = useThemeColors();
+  return (
+    <View className="gap-3">
+      <SectionTitle>Appearance</SectionTitle>
+      <View className="rounded-2xl bg-card">
+        <FieldRow icon={<RowIcon icon={ContrastFilled} />}>
+          <Text className="flex-1 font-medium">Theme</Text>
+          <Segments
+            options={THEME_MODES}
+            value={mode}
+            onChange={(value) => changeAppearance({ mode: value })}
+          />
+        </FieldRow>
+        <RowDivider />
+        <ListRow leading={<RowIcon icon={PaletteFilled} />} label="Color" />
+        <View className="px-4 pb-4 pt-1">
+          <ColorSwatches
+            value={primaryColor}
+            colorOf={(option) => themeColors(option, scheme).primary}
+            checkColor={colors.primaryForeground}
+            onChange={(value) => changeAppearance({ primaryColor: value })}
+          />
+        </View>
+      </View>
+    </View>
   );
 }

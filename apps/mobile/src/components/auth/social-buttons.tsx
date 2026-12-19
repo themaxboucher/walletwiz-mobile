@@ -98,7 +98,7 @@ function AppleButton({ onError }: { onError: (message: string) => void }) {
           ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
           : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
       }
-      cornerRadius={14}
+      cornerRadius={25}
       style={{ height: 50, width: '100%' }}
       onPress={signInWithApple}
     />
@@ -121,7 +121,7 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
   return (
     <Button
       variant="outline"
-      className="h-[50px] rounded-[14px] bg-card"
+      className="h-[50px] bg-card"
       disabled={loading}
       onPress={signInWithGoogle}
     >

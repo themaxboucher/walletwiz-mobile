@@ -73,7 +73,7 @@ The app asks for permission when there's something to hear about (after a scan, 
 - In Settings you pick a theme (the phone's, light or dark) and a primary color. Both are kept on the phone, not in your account: they stay when you sign out, and another phone starts with the defaults.
 - The colors are the ones categories use, except that green is the app's own green, which is the default.
 - The logo and the home screen icon follow the primary color. iOS shows its own message each time the icon changes, which the app can't turn off. Each icon has a light and a dark version, and iOS picks one from the phone's Home Screen settings, not from the app's theme. The launch screen is part of the build, so its logo is always green.
-- Budget meters use the primary color too, but stay green when it's red, orange or yellow. Those would look like the warnings for nearly spent and over budget.
+- Budget meters use the primary color too, whichever it is, and turn red only when you've spent more than the budget.
 
 ### Without a connection
 

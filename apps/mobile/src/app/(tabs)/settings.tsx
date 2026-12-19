@@ -115,7 +115,7 @@ export default function SettingsScreen() {
 
       <Button
         variant="outline"
-        className="h-12 rounded-xl border-border bg-card"
+        className="h-12 border-border bg-card"
         disabled={signingOut}
         onPress={signOut}
       >

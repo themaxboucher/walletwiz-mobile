@@ -28,7 +28,7 @@ export default function CategoriesScreen() {
     <Screen hasHeader>
       <Button
         variant="secondary"
-        className="h-12 rounded-xl bg-accent"
+        className="h-12 bg-accent"
         onPress={() => router.push('/category-edit')}
       >
         <Icon as={AddFilled} size={18} className="text-accent-foreground" />

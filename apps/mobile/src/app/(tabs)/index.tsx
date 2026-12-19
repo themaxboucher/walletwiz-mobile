@@ -98,11 +98,7 @@ function SpendingCard({ month, summary }: { month: string; summary: Summary }) {
       ) : null}
 
       {budgetCents === null ? (
-        <Button
-          variant="secondary"
-          className="h-11 rounded-xl"
-          onPress={() => router.push('/budget-edit')}
-        >
+        <Button variant="secondary" className="h-11" onPress={() => router.push('/budget-edit')}>
           <Text className="font-semibold">Set a monthly budget</Text>
         </Button>
       ) : null}

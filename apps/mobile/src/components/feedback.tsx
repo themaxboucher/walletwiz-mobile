@@ -31,11 +31,7 @@ export function LoadingOrError({
   return (
     <View className="items-center gap-4 rounded-2xl bg-card px-6 py-10">
       <Text className="text-center text-muted-foreground">{errorMessage(failed[0]?.error)}</Text>
-      <Button
-        variant="secondary"
-        className="rounded-xl"
-        onPress={() => failed.forEach((query) => query.refetch())}
-      >
+      <Button variant="secondary" onPress={() => failed.forEach((query) => query.refetch())}>
         <Text className="font-semibold">Try again</Text>
       </Button>
     </View>

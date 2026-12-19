@@ -46,7 +46,7 @@ export function BalanceCard({
       {balanceCents !== 0 ? (
         <Button
           variant="secondary"
-          className="h-10 rounded-xl bg-accent"
+          className="h-10 bg-accent"
           onPress={() => router.push('/settle-up')}
         >
           <Text className="font-semibold text-accent-foreground">Settle up</Text>

@@ -262,7 +262,7 @@ function BarRow({
         {/* Returns can bring a total to zero or below, which has no bar. */}
         {cents > 0 ? (
           <View
-            className="h-2 min-w-1 rounded-r bg-primary"
+            className="h-2 min-w-2 rounded-full bg-primary"
             style={{ width: `${(cents / highestCents) * 100}%` }}
           />
         ) : null}

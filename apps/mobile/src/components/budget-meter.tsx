@@ -7,14 +7,6 @@ import { formatMoney } from '@/lib/format';
 import { useCurrency } from '@/lib/use-currency';
 import { cn } from '@/lib/utils';
 
-const NEARLY_SPENT = 0.8;
-
-function meterColors(used: number) {
-  if (used > 1) return { track: 'bg-destructive/15', fill: 'bg-destructive' };
-  if (used >= NEARLY_SPENT) return { track: 'bg-warning/15', fill: 'bg-warning' };
-  return { track: 'bg-on-track/15', fill: 'bg-on-track' };
-}
-
 /** "$79.50 left of $400", or how far over. */
 export function budgetStatus(spentCents: number, budgetCents: number, currency: string) {
   const budget = formatMoney(budgetCents, currency, { trimZeros: true });
@@ -25,13 +17,17 @@ export function budgetStatus(spentCents: number, budgetCents: number, currency: 
 }
 
 function BudgetMeter({ spentCents, budgetCents }: { spentCents: number; budgetCents: number }) {
-  const used = spentCents / budgetCents;
-  const { track, fill } = meterColors(used);
+  const isOver = spentCents > budgetCents;
   return (
-    <View className={cn('h-2 overflow-hidden rounded-full', track)}>
+    <View
+      className={cn(
+        'h-2 overflow-hidden rounded-full',
+        isOver ? 'bg-destructive/15' : 'bg-primary/15',
+      )}
+    >
       <View
-        className={cn('h-full rounded-full', fill)}
-        style={{ width: `${Math.min(used, 1) * 100}%` }}
+        className={cn('h-full rounded-full', isOver ? 'bg-destructive' : 'bg-primary')}
+        style={{ width: `${Math.min(spentCents / budgetCents, 1) * 100}%` }}
       />
     </View>
   );

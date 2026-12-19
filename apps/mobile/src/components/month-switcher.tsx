@@ -40,7 +40,7 @@ function MonthButton({
       accessibilityLabel={label}
       disabled={disabled}
       className={cn(
-        'size-10 items-center justify-center rounded-xl active:bg-muted',
+        'size-10 items-center justify-center rounded-full active:bg-muted',
         disabled && 'opacity-25',
       )}
       onPress={() => router.setParams({ month: target })}

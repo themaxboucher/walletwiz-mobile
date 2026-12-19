@@ -200,12 +200,7 @@ function SecondaryAction({
   onPress: () => void;
 }) {
   return (
-    <Button
-      variant="secondary"
-      className="h-[50px] flex-1 rounded-[14px]"
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Button variant="secondary" className="h-[50px] flex-1" disabled={disabled} onPress={onPress}>
       <Icon as={icon} size={18} />
       <Text className="text-base font-semibold">{label}</Text>
     </Button>

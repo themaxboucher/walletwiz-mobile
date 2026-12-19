@@ -1,4 +1,4 @@
-import { BillFilled, GroupFilled } from '@mingcute/react-native/core-filled';
+import { BillFilled, EditFilled, GroupFilled } from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
@@ -16,14 +16,12 @@ export function TransactionRow({
   detail,
 }: {
   transaction: Transaction;
-  /** Extra text after the category, e.g. the day. */
+  /** Text below the title, e.g. the day. */
   detail?: string;
 }) {
   const currency = useCurrency();
   const { id, receiptId, category, storeName, note, amountCents, totalCents, partnerName } =
     transaction;
-  // Without a store, the category is the title, so don't repeat it below.
-  const details = [storeName ? category.name : null, detail, note].filter(Boolean).join(' · ');
 
   return (
     <Pressable
@@ -37,7 +35,11 @@ export function TransactionRow({
         )
       }
     >
-      <CategoryBadge category={category} />
+      <CategoryBadge
+        category={category}
+        // Without a store, the category is the title, so VoiceOver already reads it.
+        accessibilityLabel={storeName ? category.name : undefined}
+      />
       <View className="flex-1">
         <View className="flex-row items-center gap-1.5">
           <Text numberOfLines={1} className="shrink font-medium">
@@ -51,6 +53,14 @@ export function TransactionRow({
               className="text-muted-foreground"
             />
           ) : null}
+          {note ? (
+            <Icon
+              as={EditFilled}
+              size={14}
+              accessibilityLabel="Has a note"
+              className="text-muted-foreground"
+            />
+          ) : null}
           {partnerName ? (
             <Icon
               as={GroupFilled}
@@ -60,9 +70,9 @@ export function TransactionRow({
             />
           ) : null}
         </View>
-        {details ? (
+        {detail ? (
           <Text numberOfLines={1} className="text-sm text-muted-foreground">
-            {details}
+            {detail}
           </Text>
         ) : null}
       </View>

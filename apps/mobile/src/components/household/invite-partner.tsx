@@ -91,7 +91,7 @@ function InviteCard({
           {`Works once, until ${shortDate(toDateString(invite.expiresAt))}`}
         </Text>
       </View>
-      <Button className="h-12 self-stretch rounded-xl" onPress={() => shareInvite(invite.code)}>
+      <Button className="h-12 self-stretch" onPress={() => shareInvite(invite.code)}>
         <Icon as={ShareForwardFilled} size={18} className="text-primary-foreground" />
         <Text className="font-semibold">Send to your partner</Text>
       </Button>

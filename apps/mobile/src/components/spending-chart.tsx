@@ -10,8 +10,9 @@ import { useThemeColors } from '@/lib/use-theme-colors';
 const HEIGHT = 120;
 // Room for the end dot and its ring at the edges.
 const INSET = 6;
+const LINE_WIDTH = 3;
 // With round caps each dash draws 6px long with a 4px gap.
-const PACE_DASH = [4, 6];
+const PACE_DASH = [3, 7];
 
 /**
  * Running total for the month so far, against an even pace to the budget.
@@ -84,7 +85,7 @@ export function SpendingChart({
                   y2={y(budgetCents)}
                   stroke={colors.mutedForeground}
                   strokeOpacity={0.45}
-                  strokeWidth={2}
+                  strokeWidth={LINE_WIDTH}
                   strokeLinecap="round"
                   strokeDasharray={PACE_DASH}
                 />
@@ -98,7 +99,7 @@ export function SpendingChart({
                 d={line}
                 fill="none"
                 stroke={colors.primary}
-                strokeWidth={2}
+                strokeWidth={LINE_WIDTH}
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
@@ -156,15 +157,15 @@ function LegendItem({
 }) {
   return (
     <View className="flex-row items-center gap-1.5">
-      <Svg width={16} height={2}>
+      <Svg width={16} height={LINE_WIDTH}>
         <Line
-          x1={1}
-          x2={15}
-          y1={1}
-          y2={1}
+          x1={LINE_WIDTH / 2}
+          x2={16 - LINE_WIDTH / 2}
+          y1={LINE_WIDTH / 2}
+          y2={LINE_WIDTH / 2}
           stroke={color}
           strokeOpacity={opacity}
-          strokeWidth={2}
+          strokeWidth={LINE_WIDTH}
           strokeLinecap="round"
           strokeDasharray={dashed ? PACE_DASH : undefined}
         />

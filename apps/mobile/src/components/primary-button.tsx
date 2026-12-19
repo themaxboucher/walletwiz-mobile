@@ -23,7 +23,7 @@ export function PrimaryButton({
   const { colors } = useThemeColors();
   return (
     <Button
-      className={cn('h-[50px] rounded-[14px]', disabled && 'bg-muted opacity-100')}
+      className={cn('h-[50px]', disabled && 'bg-muted opacity-100')}
       accessibilityLabel={label}
       disabled={disabled || loading}
       onPress={onPress}

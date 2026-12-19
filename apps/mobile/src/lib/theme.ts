@@ -22,7 +22,6 @@ const THEME = {
     accentForeground: 'hsl(153 90% 24%)',
     destructive: 'hsl(0 78% 56%)',
     warning: 'hsl(36 92% 50%)',
-    onTrack: 'hsl(153 95% 33%)',
     border: 'hsl(220 14% 90%)',
     input: 'hsl(220 14% 88%)',
     ring: 'hsl(153 95% 33%)',
@@ -45,7 +44,6 @@ const THEME = {
     accentForeground: 'hsl(152 74% 60%)',
     destructive: 'hsl(0 72% 60%)',
     warning: 'hsl(38 92% 56%)',
-    onTrack: 'hsl(152 74% 47%)',
     border: 'hsl(220 10% 17%)',
     input: 'hsl(220 10% 20%)',
     ring: 'hsl(152 74% 47%)',
@@ -68,9 +66,6 @@ const PRIMARY_COLORS: Record<Exclude<CategoryColor, 'green'>, Record<ColorScheme
   pink: { light: '325 63% 56%', dark: '327 70% 63%' },
 };
 
-// On a budget meter these would look like nearly spent or over budget, so it stays green.
-const WARNING_LIKE: CategoryColor[] = ['red', 'orange', 'yellow'];
-
 /** The colors that differ from THEME with this primary color, as HSL channels. */
 function primaryChannels(color: CategoryColor, scheme: ColorScheme): Partial<ThemeColors> {
   if (color === 'green') {
@@ -90,12 +85,7 @@ function primaryChannels(color: CategoryColor, scheme: ColorScheme): Partial<The
           accent: `${hue} 50% 14%`,
           accentForeground: `${hue} 80% 72%`,
         };
-  return {
-    primary,
-    ring: primary,
-    ...tints,
-    ...(WARNING_LIKE.includes(color) ? {} : { onTrack: primary }),
-  };
+  return { primary, ring: primary, ...tints };
 }
 
 /** Plain color values for a primary color. */

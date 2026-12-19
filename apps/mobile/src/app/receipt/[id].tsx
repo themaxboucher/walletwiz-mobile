@@ -121,7 +121,7 @@ function UploadedReceipt({ id }: { id: string }) {
             {retry.error ? <ErrorBox message={errorMessage(retry.error)} /> : null}
             <Button
               variant="secondary"
-              className="h-11 rounded-xl"
+              className="h-11"
               disabled={retry.isPending}
               onPress={() => retry.mutate({ id })}
             >

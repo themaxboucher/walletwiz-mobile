@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ColorSwatches } from '@/components/color-swatches';
-import { FieldRow, ListRow, RowDivider, RowIcon } from '@/components/list-row';
+import { ListRow, RowDivider, RowIcon } from '@/components/list-row';
 import { Screen, ScreenTitle, SectionTitle } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
@@ -137,14 +137,16 @@ function AppearanceSection() {
     <View className="gap-3">
       <SectionTitle>Appearance</SectionTitle>
       <View className="rounded-2xl bg-card">
-        <FieldRow icon={<RowIcon icon={ContrastFilled} />}>
-          <Text className="flex-1 font-medium">Theme</Text>
+        {/* On a narrow screen or with large text, the options go below the label. */}
+        <View className="min-h-12 flex-row flex-wrap items-center gap-x-3 gap-y-2 px-4 py-1.5">
+          <RowIcon icon={ContrastFilled} />
+          <Text className="grow font-medium">Theme</Text>
           <Segments
             options={THEME_MODES}
             value={mode}
             onChange={(value) => changeAppearance({ mode: value })}
           />
-        </FieldRow>
+        </View>
         <RowDivider />
         <ListRow leading={<RowIcon icon={PaletteFilled} />} label="Color" />
         <View className="px-4 pb-4 pt-1">

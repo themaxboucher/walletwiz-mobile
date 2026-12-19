@@ -25,7 +25,8 @@ export function Segments<Value>({
             accessibilityState={{ selected }}
             hitSlop={{ top: 8, bottom: 8 }}
             className={cn(
-              'h-8 min-w-16 shrink items-center justify-center rounded-md px-3',
+              'h-8 shrink items-center justify-center rounded-md',
+              options.length > 2 ? 'min-w-14 px-2' : 'min-w-16 px-3',
               // No shadow: NativeWind can't add one to a view that's already on screen.
               selected && 'bg-card dark:bg-border',
             )}

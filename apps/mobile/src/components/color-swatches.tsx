@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Pressable } from '@/components/ui/pressable';
 
-/** The color palette in one row, with a check on the picked one. */
+/** The color palette in one row, with a check on the picked one. Shrinks on narrow screens. */
 export function ColorSwatches({
   value,
   colorOf,
@@ -17,7 +17,7 @@ export function ColorSwatches({
   onChange: (value: CategoryColor) => void;
 }) {
   return (
-    <View className="flex-row justify-between">
+    <View className="flex-row justify-between gap-1.5">
       {CATEGORY_COLORS.map((option) => (
         <Pressable
           key={option}
@@ -25,7 +25,7 @@ export function ColorSwatches({
           accessibilityLabel={option}
           accessibilityState={{ selected: option === value }}
           hitSlop={4}
-          className="size-9 items-center justify-center rounded-full"
+          className="aspect-square max-w-9 flex-1 items-center justify-center rounded-full"
           style={{ backgroundColor: colorOf(option) }}
           onPress={() => onChange(option)}
         >

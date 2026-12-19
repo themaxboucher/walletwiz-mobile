@@ -1,4 +1,4 @@
-import { BillFilled, EditFilled, GroupFilled } from '@mingcute/react-native/core-filled';
+import { BillFilled, GroupFilled } from '@mingcute/react-native/core-filled';
 import type { RouterOutputs } from '@walletwiz/api';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -17,12 +17,13 @@ export function TransactionRow({
   detail,
 }: {
   transaction: Transaction;
-  /** Text below the title, e.g. the day. */
+  /** Text below the title, before the note, e.g. the day. */
   detail?: string;
 }) {
   const currency = useCurrency();
   const { id, receiptId, category, storeName, note, amountCents, totalCents, partnerName } =
     transaction;
+  const details = [detail, note].filter(Boolean).join(' · ');
 
   return (
     <Pressable
@@ -54,14 +55,6 @@ export function TransactionRow({
               className="text-muted-foreground"
             />
           ) : null}
-          {note ? (
-            <Icon
-              as={EditFilled}
-              size={14}
-              accessibilityLabel="Has a note"
-              className="text-muted-foreground"
-            />
-          ) : null}
           {partnerName ? (
             <Icon
               as={GroupFilled}
@@ -71,9 +64,9 @@ export function TransactionRow({
             />
           ) : null}
         </View>
-        {detail ? (
+        {details ? (
           <Text numberOfLines={1} className="text-sm text-muted-foreground">
-            {detail}
+            {details}
           </Text>
         ) : null}
       </View>

@@ -150,7 +150,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
     <View className="h-11 flex-row items-center gap-2.5 rounded-2xl bg-card px-4">
       <Icon as={SearchFilled} size={18} className="text-muted-foreground" />
       <TextInput
-        className="h-full flex-1 font-sans text-base leading-5 text-foreground placeholder:text-muted-foreground"
+        className="h-full flex-1 font-sans text-base leading-5 text-foreground selection:text-primary placeholder:text-muted-foreground"
         value={value}
         onChangeText={onChange}
         placeholder="Search store, category or note"

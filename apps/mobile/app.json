@@ -9,6 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.walletwiz.app",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/app-icons/Green-dark.png",
+        "tinted": "./assets/app-icons/tinted.png"
+      },
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "config": {

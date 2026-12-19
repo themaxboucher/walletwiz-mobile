@@ -5,6 +5,8 @@ import { File, Paths } from 'expo-file-system';
 import { colorScheme } from 'nativewind';
 import { useSyncExternalStore } from 'react';
 
+import { changeAppIcon } from './app-icon';
+
 const THEME_MODES = ['system', 'light', 'dark'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
@@ -34,6 +36,10 @@ export function changeAppearance(changes: Partial<Appearance>) {
     file.writeSync(JSON.stringify(appearance));
   } catch (error) {
     console.log('The appearance only lasts until the app closes:', error);
+  }
+
+  if (changes.primaryColor) {
+    changeAppIcon(changes.primaryColor);
   }
 }
 

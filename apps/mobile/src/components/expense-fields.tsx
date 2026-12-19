@@ -183,7 +183,7 @@ export function findProblem(
 function RowInput(props: React.ComponentProps<typeof TextInput>) {
   return (
     <TextInput
-      className="h-full flex-1 font-sans text-base leading-5 text-foreground placeholder:text-muted-foreground"
+      className="h-full flex-1 font-sans text-base leading-5 text-foreground selection:text-primary placeholder:text-muted-foreground"
       accessibilityLabel={props.placeholder}
       returnKeyType="done"
       {...props}

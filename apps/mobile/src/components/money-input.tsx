@@ -25,7 +25,7 @@ export function MoneyInput({
   return (
     <TextInput
       {...props}
-      className={cn('font-sans', className)}
+      className={cn('font-sans selection:text-primary', className)}
       accessibilityLabel={label}
       keyboardType="decimal-pad"
       // Number pads have no return key, so iOS puts a Done button above them.

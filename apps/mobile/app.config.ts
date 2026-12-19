@@ -8,12 +8,27 @@ import { withEntitlementsPlist } from 'expo/config-plugins';
  */
 const isFreeAccount = process.env.FREE_APPLE_ACCOUNT === '1';
 
-export default ({ config }: ConfigContext): ExpoConfig => {
+/** The app icon for each primary color except green, whose icon is in app.json. */
+const colorIcons = ['Red', 'Orange', 'Yellow', 'Teal', 'Blue', 'Violet', 'Pink'].map((name) => ({
+  name,
+  ios: {
+    light: `./assets/app-icons/${name}-light.png`,
+    dark: `./assets/app-icons/${name}-dark.png`,
+    tinted: './assets/app-icons/tinted.png',
+  },
+  android: { foregroundImage: `./assets/app-icons/${name}-light.png` },
+}));
+
+export default ({ config: appJson }: ConfigContext): ExpoConfig => {
+  const config = {
+    ...(appJson as ExpoConfig),
+    plugins: [...(appJson.plugins ?? []), ['expo-alternate-app-icons', colorIcons]],
+  } as ExpoConfig;
   if (!isFreeAccount) {
-    return config as ExpoConfig;
+    return config;
   }
   return withoutPaidEntitlements({
-    ...(config as ExpoConfig),
+    ...config,
     ios: {
       ...config.ios,
       bundleIdentifier: 'com.themaxboucher.walletwiz',

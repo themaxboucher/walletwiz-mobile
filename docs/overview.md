@@ -72,6 +72,7 @@ The app asks for permission when there's something to hear about (after a scan, 
 
 - In Settings you pick a theme (the phone's, light or dark) and a primary color. Both are kept on the phone, not in your account: they stay when you sign out, and another phone starts with the defaults.
 - The colors are the ones categories use, except that green is the app's own green, which is the default.
+- The logo and the home screen icon follow the primary color. iOS shows its own message each time the icon changes, which the app can't turn off. Each icon has a light and a dark version, and iOS picks one from the phone's Home Screen settings, not from the app's theme. The launch screen is part of the build, so its logo is always green.
 - Budget meters use the primary color too, but stay green when it's red, orange or yellow. Those would look like the warnings for nearly spent and over budget.
 
 ### Without a connection
@@ -119,7 +120,7 @@ It's a pnpm and Turborepo monorepo. Shared dependency versions are in the catalo
 | Expense and receipt forms        | `apps/mobile/src/components/expense-fields.tsx`, `apps/mobile/src/components/receipt-form.tsx` |
 | Screens and who can open them    | `apps/mobile/src/app/_layout.tsx`                                                              |
 | Colors and fonts                 | `apps/mobile/src/global.css`, `apps/mobile/src/lib/theme.ts`, `apps/mobile/tailwind.config.js` |
-| Theme and primary color settings | `apps/mobile/src/lib/appearance.ts`                                                            |
+| Theme and primary color settings | `apps/mobile/src/lib/appearance.ts`, `apps/mobile/src/lib/app-icon.ts`                         |
 | Server environment variables     | `apps/server/src/env.ts`, `.env.example`                                                       |
 
 ### Data
@@ -160,7 +161,8 @@ The model is called through OpenRouter, only with providers that don't keep the 
 - Any successful mutation refreshes every query (`apps/mobile/src/lib/trpc.tsx`), so don't invalidate them one by one.
 - Register a new screen inside the signed-in `Stack.Protected` in `apps/mobile/src/app/_layout.tsx`. Otherwise it opens without signing in. Tabs and pushed pages use `Screen`, and sheets use `ModalScreen`.
 - The month and filters are route params, and tabs remember theirs. Pass all of them when opening Transactions from another screen, with `''` to clear one.
-- Use color classes such as `bg-card` and `text-muted-foreground`, which handle light, dark and the primary color. Where a plain color string is needed, take it from `useThemeColors`. A new or changed color goes in both `global.css` and `lib/theme.ts`.
+- Use color classes such as `bg-card` and `text-muted-foreground`, which handle light, dark and the primary color. Where a plain color string is needed, take it from `useThemeColors`. A text field also needs `selection:text-primary`, or its cursor and selected text stay iOS blue. A new or changed color goes in both `global.css` and `lib/theme.ts`.
+- `assets/app-icons` has `icon.png` redrawn in the light and dark shade of each primary color. The light ones have a soft gradient behind the logo. The dark ones are transparent, because iOS adds a dark gradient itself, and `tinted.png` is shared by all. Adding or changing a primary color means new icons there, listed in `app.config.ts`.
 - Icons are MingCute, filled style, from `@mingcute/react-native/core-filled`. Category icons are stored under Lucide names and mapped in `apps/mobile/src/lib/categories.ts`.
 - A save button says what's missing while it's disabled ("Pick a category"), and stays busy after it succeeds so a second tap can't save twice. `LoadingOrError` covers loading and failed queries.
 - The interface says "expense" where the code says `transaction`. Text is short, in plain words, and calls the partner by first name.

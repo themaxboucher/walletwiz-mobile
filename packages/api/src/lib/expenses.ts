@@ -3,8 +3,8 @@ import { alias, and, desc, eq, isNull, ne, type SQL, sql } from '@walletwiz/db';
 import {
   category,
   householdMember,
+  merchant,
   receipt,
-  store,
   transaction,
   transactionShare,
   user,
@@ -14,8 +14,8 @@ import { evenShareCents, type TransactionInput } from '@walletwiz/validators';
 import { getOwnCategory } from './categories';
 import type { DatabaseSession } from './database';
 import { type Household, lockHousehold, throwNotLinked } from './household';
+import { isOwnMerchant, ownMerchant, saveMerchant, shownDomain } from './merchants';
 import { findPartnerCategory } from './partner-categories';
-import { saveStore } from './stores';
 
 const partnerShare = alias(transactionShare, 'partner_share');
 
@@ -35,7 +35,10 @@ export function selectExpenses(db: DatabaseSession, userId: string, where?: SQL)
         icon: category.icon,
         color: category.color,
       },
-      storeName: store.name,
+      merchantName: merchant.name,
+      merchantDomain: shownDomain,
+      // App builds from before stores became merchants. Remove once the phones have a newer build.
+      storeName: merchant.name,
       receiptId: receipt.id,
       /** Who the expense is split with, or null if it's private. */
       partnerName: user.name,
@@ -61,7 +64,8 @@ export function selectExpenses(db: DatabaseSession, userId: string, where?: SQL)
         eq(householdMember.userId, userId),
       ),
     )
-    .leftJoin(store, eq(store.id, transaction.storeId))
+    .leftJoin(merchant, eq(merchant.id, transaction.merchantId))
+    .leftJoin(ownMerchant, isOwnMerchant(userId))
     .leftJoin(receipt, eq(receipt.transactionId, transaction.id))
     .where(and(isNull(transaction.deletedAt), where))
     .orderBy(desc(transaction.date), desc(transaction.createdAt));
@@ -216,10 +220,13 @@ async function splitExpense(
 async function toColumns(
   db: DatabaseSession,
   userId: string,
-  { storeName, date, amountCents, note }: TransactionInput,
+  { merchantName, merchantDomain, storeName, date, amountCents, note }: TransactionInput,
 ) {
   return {
-    storeId: await saveStore(db, userId, storeName),
+    merchantId: await saveMerchant(db, userId, {
+      name: merchantName ?? storeName ?? '',
+      domain: merchantDomain,
+    }),
     date,
     totalCents: amountCents,
     note: note || null,

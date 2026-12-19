@@ -16,11 +16,21 @@ See also [release.md](release.md) (server setup, TestFlight, releases) and [phon
 
 ### Expenses
 
-- The ＋ tab opens a sheet that starts with the amount, then category and store chips, sharing, date and note. Recently used categories come first, and a store you've used before brings the category you last used there.
+- The ＋ tab opens a sheet that starts with the amount, then category and merchant chips, sharing, date and note. Recently used categories come first, and a merchant you've used before brings the category you last used there.
 - Amounts are typed on the iPhone's number pad and have no cursor or selection: digits slide in at the end. Tapping an amount that's already there dims it. A digit then starts over, and delete takes off the last digit. A key that can't be used, such as a third decimal, gives a small shake.
 - The app only tracks expenses: no income and no account balances.
-- The Transactions tab shows one month, grouped by day. You can search by store, category and note, and filter by category or to shared expenses only.
+- The Transactions tab shows one month, grouped by day. You can search by merchant, category and note, and filter by category or to shared expenses only.
 - Deleting an expense hides it everywhere (`deleted_at`). The app can't bring it back.
+
+### Merchants
+
+A merchant is wherever an expense was paid: a shop, a gym, a subscription.
+
+- Tapping the merchant of an expense opens a search through your own merchants, then through Brandfetch's brands. You can also use any name you type.
+- A merchant with a logo shows it, with the category's icon on its corner in transaction rows. Without one, rows show the category's icon alone.
+- The logo belongs to the merchant, not to an expense, so picking a brand gives all its past expenses the logo too. Two names are the same merchant when they only differ by case or spaces.
+- Merchants, in Settings, lists the ones you've added. You can rename them, change their logo or remove it. A name you already use is refused, and merchants can't be merged.
+- Each person has their own. On a shared expense you see the name your partner gave it, with your own logo if you have a merchant with that name, or else theirs.
 
 ### Budgets
 
@@ -38,14 +48,14 @@ See also [release.md](release.md) (server setup, TestFlight, releases) and [phon
 ### Receipts
 
 - You take or choose up to 5 photos per receipt. They wait in a queue on the phone until the server has them, so scanning works without a connection. Until it's saved as an expense, a receipt is listed on Home.
-- A vision model reads the store, date, items, tax, discounts and total. You then check the result in a form and save it as an expense. The form warns you when the items don't add up to the total.
+- A vision model reads the merchant, its website, the date, items, tax, discounts and total. The website gives a new merchant its logo; one that already has a logo keeps it. You then check the result in a form and save it as an expense. The form warns you when the items don't add up to the total.
 - A receipt that can't be read can be tried again or filled in by hand.
 - The whole receipt goes in one category and is split as a whole. Each item also gets a readable name and a kind, such as Produce or Dairy & Eggs. Items you've saved before keep the name and kind you gave them.
 - **Discounts:** "You saved" lines are ignored, because the printed prices already include them. A discount the receipt subtracts from an item lowers that item's price. Tax, fees and discounts on the whole receipt are stored on the receipt.
 
 ### Groceries
 
-For one month: what you spent, spending by kind of item, top items, and spending by store. Amounts are your share only. Totals by store come from every grocery expense. Items come from scanned receipts, and their prices are before tax.
+For one month: what you spent, spending by kind of item, top items, and spending by store, which is the expense's merchant. Amounts are your share only. Totals by store come from every grocery expense. Items come from scanned receipts, and their prices are before tax.
 
 ### Household
 
@@ -85,7 +95,7 @@ The app asks for permission when there's something to hear about (after a scan, 
 
 ### Without a connection
 
-Only scanning and changing the appearance work. Everything else comes from the server. Between launches, the app keeps only your sign-in, the appearance, the receipt queue and copies of receipt photos.
+Only scanning and changing the appearance work. Everything else comes from the server. Between launches, the app keeps only your sign-in, the appearance, the receipt queue, copies of receipt photos, and logos for up to a day.
 
 ## Not built
 
@@ -127,6 +137,7 @@ It's a pnpm and Turborepo monorepo. Shared dependency versions are in the catalo
 | Notifications                    | `packages/api/src/notifications/expense.ts`, `apps/mobile/src/lib/notifications.ts`            |
 | Expense and receipt forms        | `apps/mobile/src/components/expense-fields.tsx`, `apps/mobile/src/components/receipt-form.tsx` |
 | Screens and who can open them    | `apps/mobile/src/app/_layout.tsx`                                                              |
+| Merchants and their logos        | `packages/api/src/lib/merchants.ts`, `apps/mobile/src/lib/brandfetch.ts`                       |
 | Colors and fonts                 | `apps/mobile/src/global.css`, `apps/mobile/src/lib/theme.ts`, `apps/mobile/tailwind.config.js` |
 | Theme and primary color settings | `apps/mobile/src/lib/appearance.ts`, `apps/mobile/src/lib/app-icon.ts`                         |
 | Server environment variables     | `apps/server/src/env.ts`, `.env.example`                                                       |
@@ -140,6 +151,7 @@ The schema in `packages/db/src/schema` is commented. What matters most:
 - `category.starts_shared` is the personal default for new expenses. It says nothing about the ones already there.
 - `budget` has a row for each change. A month's budget is the latest row at or before it, and a null amount means it was removed.
 - `receipt` keeps what the model read, along with the model's name and raw answer. Once it's saved, the linked transaction and the `receipt_item` rows hold what the user confirmed.
+- `merchant.domain` is the website of its brand, such as `costco.com`. It's all that's saved from Brandfetch, and the app makes the logo's address from it.
 - `push_token` belongs to a session, so signing out stops a phone's notifications.
 
 ### How a receipt is read
@@ -149,6 +161,12 @@ The schema in `packages/db/src/schema` is commented. What matters most:
 3. Saving the form creates the expense and sets the receipt to `saved`.
 
 The model is called through OpenRouter, only with providers that don't keep the photos, and set with `OPENROUTER_MODEL`. Without `OPENROUTER_API_KEY`, receipts have to be filled in by hand. Photos go to a private Vercel Blob store, or to `apps/server/.data` when running locally.
+
+### Where logos come from
+
+The app loads logos and searches brands straight from [Brandfetch](https://docs.brandfetch.com), with `EXPO_PUBLIC_BRANDFETCH_CLIENT_ID`. Both are free up to a monthly limit and need no API key, so don't use the paid Brand API for this. Their terms rule out loading logos through our server, storing them, or keeping search results.
+
+Both count requests, so logos always have the same size in their address, which lets the phone keep each one for a day, and a search waits for a pause in typing. Brandfetch sees what you search for and which logos you load, but nothing else about an expense. Without a client ID the app works the same, but shows no logos and finds no brands.
 
 ## How things are done
 
@@ -174,6 +192,7 @@ The model is called through OpenRouter, only with providers that don't keep the 
 - Show the main amount of a card or screen with `BigAmount`, which has the same small raised currency symbol as `AmountInput`. Smaller amounts are plain text.
 - Use color classes such as `bg-card` and `text-muted-foreground`, which handle light, dark and the primary color. Where a plain color string is needed, take it from `useThemeColors`. A text field also needs `selection:text-primary`, or its cursor and selected text stay iOS blue. A new or changed color goes in both `global.css` and `lib/theme.ts`.
 - `assets/app-icons` has `icon.png` redrawn in the light and dark shade of each primary color. The light ones have a soft gradient behind the logo. The dark ones are transparent, because iOS adds a dark gradient itself, and `tinted.png` is shared by all. Adding or changing a primary color means new icons there, listed in `app.config.ts`.
+- Show a merchant with `MerchantLogo`, which falls back to another icon while the logo loads or if there isn't one.
 - Icons are MingCute, filled style, from `@mingcute/react-native/core-filled`. Category icons are stored under Lucide names and mapped in `apps/mobile/src/lib/categories.ts`.
 - A save button says what's missing while it's disabled ("Pick a category"), and stays busy after it succeeds so a second tap can't save twice. `LoadingOrError` covers loading and failed queries.
 - The interface says "expense" where the code says `transaction`. Text is short, in plain words, and calls the partner by first name.
@@ -189,6 +208,7 @@ Phones keep an older build for days or weeks after the server changes, so the se
 
 - `isShared` in `category.list`, now `startsShared`
 - `discountCents` on the items in `receipt.byId`, always 0
+- `storeName` wherever there's a `merchantName`, and `store.list`, now `merchant.list`
 
 The name of `household.setShared` is also from before: it now sets your own default for a category.
 
@@ -196,7 +216,8 @@ The name of `household.setShared` is also from before: it now sets your own defa
 
 1. Copy `.env.example` to `.env` and fill in the database address and auth secret. The rest is optional.
 2. `pnpm install`, then `pnpm db:migrate`.
-3. `pnpm dev:server` starts the API on port 3000, and `pnpm dev:mobile` starts Expo. The app finds the server on the same machine by itself.
-4. To put the app on a simulator the first time, or after a native change, run `npx expo run:ios` in `apps/mobile`. If that changes the `ios` and `android` scripts in `package.json`, change them back.
+3. Optional: to see logos, put a free client ID from [Brandfetch](https://developers.brandfetch.com) in `apps/mobile/.env` as `EXPO_PUBLIC_BRANDFETCH_CLIENT_ID`.
+4. `pnpm dev:server` starts the API on port 3000, and `pnpm dev:mobile` starts Expo. The app finds the server on the same machine by itself.
+5. To put the app on a simulator the first time, or after a native change, run `npx expo run:ios` in `apps/mobile`. If that changes the `ios` and `android` scripts in `package.json`, change them back.
 
 Check your work with `pnpm typecheck`, and run `npx prettier --check` on the files you changed. There are no automated tests and no ESLint setup, so try changes in the app too.

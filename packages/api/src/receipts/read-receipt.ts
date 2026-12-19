@@ -1,4 +1,5 @@
 import {
+  domainSchema,
   ITEM_SUB_CATEGORIES,
   MAX_AMOUNT_CENTS,
   type ReceiptItemInput,
@@ -14,7 +15,9 @@ export interface OpenRouterConfig {
 }
 
 export interface ReceiptReading {
-  storeName: string | null;
+  merchantName: string | null;
+  /** Its website, such as 'costco.com', to show its logo. */
+  merchantDomain: string | null;
   /** 'YYYY-MM-DD' */
   date: string | null;
   categoryName: string | null;
@@ -29,13 +32,13 @@ interface ReadInput {
   /** JPEG photos in page order. */
   photos: Uint8Array[];
   categoryNames: string[];
-  knownStores: string[];
+  knownMerchants: string[];
 }
 
 /** Asks the model what's on a receipt. `reading` is null if the photos don't show one. */
 export async function readReceipt(
   { apiKey, model }: OpenRouterConfig,
-  { photos, categoryNames, knownStores }: ReadInput,
+  { photos, categoryNames, knownMerchants }: ReadInput,
 ): Promise<{ model: string; rawOutput: string; reading: ReceiptReading | null }> {
   const outputSchema = createOutputSchema(categoryNames);
 
@@ -49,7 +52,7 @@ export async function readReceipt(
         {
           role: 'user',
           content: [
-            { type: 'input_text', text: createPrompt(knownStores) },
+            { type: 'input_text', text: createPrompt(knownMerchants) },
             ...photos.map((photo) => ({
               type: 'input_image',
               detail: 'high',
@@ -112,10 +115,16 @@ const responseSchema = z.object({
 function createOutputSchema(categoryNames: string[]) {
   return z.object({
     isReceipt: z.boolean().describe('False if the photos show no receipt, bill or invoice'),
-    storeName: z
+    merchantName: z
       .string()
       .nullable()
       .describe('Brand name in normal capitalization, without branch number or city'),
+    merchantDomain: z
+      .string()
+      .nullable()
+      .describe(
+        'Domain of the brand\'s website in the country of the receipt, e.g. "metro.ca" for a Metro supermarket in Quebec, whether or not it is printed. Null for an independent business whose website is not printed, or if unsure',
+      ),
     date: z.string().nullable().describe('Purchase date as YYYY-MM-DD, null if not readable'),
     category: z
       .enum(categoryNames)
@@ -145,9 +154,9 @@ function createOutputSchema(categoryNames: string[]) {
   });
 }
 
-function createPrompt(knownStores: string[]) {
+function createPrompt(knownMerchants: string[]) {
   return [
-    'These photos show one store receipt, possibly over several pages. Read it for a budgeting app.',
+    'These photos show one receipt, possibly over several pages. Read it for a budgeting app.',
     '- Pages can overlap. List each purchased line once, in printed order.',
     '- Only list products and services as items. Subtotals, taxes, fees, payments, change and loyalty points are not items.',
     "- An item's total is the price printed on its line. That is what was paid for it.",
@@ -158,8 +167,8 @@ function createPrompt(knownStores: string[]) {
     '- Returned items have a negative total.',
     '- Never change a printed number to make the sums work, and never invent items you cannot read.',
     `- Today is ${new Date().toISOString().slice(0, 10)}. Use it to settle unclear dates such as 03/04/26; receipts are usually recent and never from the future.`,
-    knownStores.length > 0
-      ? `- If the store is one of these, use exactly this name: ${JSON.stringify(knownStores)}`
+    knownMerchants.length > 0
+      ? `- If the merchant is one of these, use exactly this name: ${JSON.stringify(knownMerchants)}`
       : '',
   ]
     .filter(Boolean)
@@ -170,7 +179,8 @@ function createPrompt(knownStores: string[]) {
 function toReading(output: z.infer<ReturnType<typeof createOutputSchema>>): ReceiptReading {
   const totalCents = output.total === null ? null : toCents(output.total);
   return {
-    storeName: output.storeName?.trim().slice(0, 60) || null,
+    merchantName: output.merchantName?.trim().slice(0, 60) || null,
+    merchantDomain: toDomain(output.merchantDomain),
     date: toPastDate(output.date),
     categoryName: output.category,
     items: output.items.slice(0, 500).map((item) => ({
@@ -186,6 +196,15 @@ function toReading(output: z.infer<ReturnType<typeof createOutputSchema>>): Rece
     // An expense must be more than zero, so a refund is left for the user to fill in.
     totalCents: totalCents && totalCents > 0 ? totalCents : null,
   };
+}
+
+/** Takes 'https://www.costco.com/stores' too. Null unless it looks like a website. */
+function toDomain(website: string | null) {
+  const domain = website
+    ?.replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split(/[/?#]/)[0];
+  return domainSchema.safeParse(domain).data ?? null;
 }
 
 function toCents(dollars: number) {

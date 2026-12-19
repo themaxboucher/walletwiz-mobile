@@ -7,15 +7,18 @@ import { Icon, type MingCuteIcon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 
-/** Page for routes shown with `presentation: 'modal'`: Cancel, a title and the body. */
+/** Page of a sheet: Cancel, a title and the body. */
 export function ModalScreen({
   title,
   closeLabel = 'Cancel',
+  onClose = router.back,
   action,
   children,
 }: {
   title: string;
   closeLabel?: string;
+  /** Only for a sheet that isn't a route. */
+  onClose?: () => void;
   /** Link on the right of the title. */
   action?: { label: string; icon: MingCuteIcon; onPress: () => void };
   children: ReactNode;
@@ -31,7 +34,7 @@ export function ModalScreen({
       }}
     >
       <View className="h-11 flex-row items-center px-5">
-        <Pressable role="button" hitSlop={12} className="w-20" onPress={() => router.back()}>
+        <Pressable role="button" hitSlop={12} className="w-20" onPress={() => onClose()}>
           <Text className="text-[17px] text-primary">{closeLabel}</Text>
         </Pressable>
         <Text numberOfLines={1} className="flex-1 text-center text-[17px] font-semibold">

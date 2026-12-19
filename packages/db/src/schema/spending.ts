@@ -79,18 +79,21 @@ export const budget = pgTable(
   ],
 );
 
-export const store = pgTable(
-  'store',
+/** Where an expense was paid: a shop, a gym, a subscription. Each person has their own. */
+export const merchant = pgTable(
+  'merchant',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     userId: ownerId(),
     name: text('name').notNull(),
-    // Lowercased with single spaces, so "Costco" and "costco " are one store.
+    // Lowercased with single spaces, so "Costco" and "costco " are one merchant.
     normalizedName: text('normalized_name').notNull(),
+    // Its website, such as 'costco.com', which is all a logo needs. Null shows no logo.
+    domain: text('domain'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (table) => [unique('store_user_name_unique').on(table.userId, table.normalizedName)],
+  (table) => [unique('merchant_user_name_unique').on(table.userId, table.normalizedName)],
 );
 
 export const transaction = pgTable(
@@ -102,7 +105,7 @@ export const transaction = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     // Set while it's shared: split between the members of this household.
     householdId: uuid('household_id').references(() => household.id),
-    storeId: uuid('store_id').references(() => store.id, { onDelete: 'set null' }),
+    merchantId: uuid('merchant_id').references(() => merchant.id, { onDelete: 'set null' }),
     date: date('date').notNull(),
     totalCents: integer('total_cents').notNull(),
     note: text('note'),

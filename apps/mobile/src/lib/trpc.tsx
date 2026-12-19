@@ -25,7 +25,7 @@ export const queryClient: QueryClient = new QueryClient({
       retry: (failures, error) => failures < 2 && !isRejectedRequest(error),
     },
   },
-  // One expense changes totals, budgets, stores and lists, so refresh whatever
+  // One expense changes totals, budgets, merchants and lists, so refresh whatever
   // is on screen after any change instead of tracking each query by hand.
   mutationCache: new MutationCache({
     onSuccess: () => {

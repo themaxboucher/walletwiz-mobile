@@ -44,7 +44,8 @@ export const receipt = pgTable(
     // Kept so models can be compared and misreads looked into.
     model: text('model'),
     rawOutput: text('raw_output'),
-    storeName: text('store_name'),
+    merchantName: text('merchant_name'),
+    merchantDomain: text('merchant_domain'),
     date: date('date'),
     suggestedCategoryId: uuid('suggested_category_id').references(() => category.id, {
       onDelete: 'set null',

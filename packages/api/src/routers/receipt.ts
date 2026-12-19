@@ -5,6 +5,7 @@ import { saveReceiptSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { createExpense, selectExpenses, updateExpense } from '../lib/expenses';
+import { findMerchantDomain } from '../lib/merchants';
 import { notifyAboutExpense } from '../notifications/expense';
 import { isVisibleReceipt } from '../receipts/access';
 import { itemSubCategory, replaceItems } from '../receipts/items';
@@ -22,7 +23,7 @@ export const receiptRouter = createTRPCRouter({
         id: receipt.id,
         status: receipt.status,
         processingStartedAt: receipt.processingStartedAt,
-        storeName: receipt.storeName,
+        merchantName: receipt.merchantName,
         totalCents: receipt.totalCents,
       })
       .from(receipt)
@@ -30,6 +31,8 @@ export const receiptRouter = createTRPCRouter({
       .orderBy(desc(receipt.createdAt));
     return rows.map(({ processingStartedAt, status, ...row }) => ({
       ...row,
+      // App builds from before stores became merchants. Remove once the phones have a newer build.
+      storeName: row.merchantName,
       status: isStuck({ status, processingStartedAt }) ? ('failed' as const) : status,
     }));
   }),
@@ -44,7 +47,7 @@ export const receiptRouter = createTRPCRouter({
     if (!found) {
       throwNotFound();
     }
-    const [items, expenses] = await Promise.all([
+    const [items, expenses, knownDomain] = await Promise.all([
       ctx.db
         .select({
           rawName: receiptItem.rawName,
@@ -59,12 +62,14 @@ export const receiptRouter = createTRPCRouter({
       found.transactionId
         ? selectExpenses(ctx.db, userId, eq(transaction.id, found.transactionId))
         : [],
+      found.merchantName ? findMerchantDomain(ctx.db, userId, found.merchantName) : null,
     ]);
     const expense = expenses[0] ?? null;
     if (found.transactionId && !expense) {
       throwNotFound(); // Its expense was deleted.
     }
     const stuck = isStuck(found);
+    const merchantName = expense ? expense.merchantName : found.merchantName;
     return {
       id: found.id,
       status: stuck ? ('failed' as const) : found.status,
@@ -72,7 +77,11 @@ export const receiptRouter = createTRPCRouter({
       pageCount: found.pageKeys.length,
       expense,
       totalCents: expense ? expense.totalCents : found.totalCents,
-      storeName: expense ? expense.storeName : found.storeName,
+      merchantName,
+      // A logo you've already given this merchant wins over what the model thinks.
+      merchantDomain: expense ? expense.merchantDomain : (knownDomain ?? found.merchantDomain),
+      // App builds from before stores became merchants. Remove once the phones have a newer build.
+      storeName: merchantName,
       date: expense ? expense.date : found.date,
       suggestedCategoryId: found.suggestedCategoryId,
       discountCents: found.discountCents,

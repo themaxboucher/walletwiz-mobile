@@ -10,6 +10,7 @@ import { ScrollView, View } from 'react-native';
 import { BigAmount } from '@/components/big-amount';
 import { CategoryBadge } from '@/components/category-badge';
 import { ListRow, RowDivider, RowIcon } from '@/components/list-row';
+import { MerchantLogo } from '@/components/merchant-logo';
 import { SectionTitle } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { fullDate } from '@/lib/dates';
@@ -40,10 +41,19 @@ export function PastExpense({
           leading={<CategoryBadge category={expense.category} size={28} />}
           label={expense.category.name}
         />
-        {expense.storeName ? (
+        {expense.merchantName ? (
           <>
             <RowDivider />
-            <ListRow leading={<RowIcon icon={StoreFilled} />} label={expense.storeName} />
+            <ListRow
+              leading={
+                <MerchantLogo
+                  domain={expense.merchantDomain}
+                  size={28}
+                  fallback={<RowIcon icon={StoreFilled} />}
+                />
+              }
+              label={expense.merchantName}
+            />
           </>
         ) : null}
         <RowDivider />

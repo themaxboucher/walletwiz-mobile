@@ -55,12 +55,12 @@ export function PendingReceipts() {
         {queued.map(({ id, status }) => (
           <PendingRow key={id} id={id} stage={status} />
         ))}
-        {uploaded.map(({ id, status, storeName, totalCents }) => (
+        {uploaded.map(({ id, status, merchantName, totalCents }) => (
           <PendingRow
             key={id}
             id={id}
             stage={status}
-            storeName={storeName}
+            merchantName={merchantName}
             totalCents={totalCents}
           />
         ))}
@@ -72,12 +72,12 @@ export function PendingReceipts() {
 function PendingRow({
   id,
   stage,
-  storeName,
+  merchantName,
   totalCents,
 }: {
   id: string;
   stage: Stage;
-  storeName?: string | null;
+  merchantName?: string | null;
   totalCents?: number | null;
 }) {
   const currency = useCurrency();
@@ -92,7 +92,7 @@ function PendingRow({
       </View>
       <View className="flex-1">
         <Text numberOfLines={1} className="font-medium">
-          {storeName ?? 'Receipt'}
+          {merchantName ?? 'Receipt'}
         </Text>
         <Text numberOfLines={1} className="text-sm text-muted-foreground">
           {stage === 'saved' ? '' : STAGE_TEXT[stage]}

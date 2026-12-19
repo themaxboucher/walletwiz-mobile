@@ -2,7 +2,7 @@ import { and, eq, isNull, lt, or } from '@walletwiz/db';
 import { db } from '@walletwiz/db/client';
 import { category, receipt } from '@walletwiz/db/schema';
 
-import { listStores } from '../lib/stores';
+import { listMerchants } from '../lib/merchants';
 import { notifyAboutReceipt } from '../notifications/receipt';
 import { isVisibleReceipt } from './access';
 import { replaceItems, reuseSavedNames } from './items';
@@ -119,18 +119,18 @@ export function createReceiptService({
       if (!found) {
         return; // Discarded in the meantime.
       }
-      const [photos, categories, stores] = await Promise.all([
+      const [photos, categories, merchants] = await Promise.all([
         Promise.all(found.pageKeys.map((key) => storage.get(key))),
         db
           .select({ id: category.id, name: category.name })
           .from(category)
           .where(and(eq(category.userId, found.userId), isNull(category.archivedAt))),
-        listStores(db, found.userId),
+        listMerchants(db, found.userId),
       ]);
       const { model, rawOutput, reading } = await readReceipt(openRouter, {
         photos,
         categoryNames: categories.map(({ name }) => name),
-        knownStores: stores.map(({ name }) => name),
+        knownMerchants: merchants.map(({ name }) => name),
       });
       if (!reading) {
         await fail(id, 'This doesn’t look like a receipt.', { model, rawOutput });

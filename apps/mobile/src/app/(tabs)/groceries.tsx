@@ -9,6 +9,7 @@ import { BigAmount } from '@/components/big-amount';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
 import { RowDivider, RowIcon, ShowMoreRow } from '@/components/list-row';
+import { MerchantLogo } from '@/components/merchant-logo';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { Screen, ScreenTitle, SectionHeader, SectionTitle } from '@/components/screen';
 import { Icon } from '@/components/ui/icon';
@@ -215,9 +216,10 @@ function StoresSection({ month, groceries }: { month: string; groceries: Groceri
         }
       />
       <View className="rounded-2xl bg-card py-1">
-        {stores.map(({ name, spentCents, tripCount }) => (
+        {stores.map(({ name, domain, spentCents, tripCount }) => (
           <BarRow
             key={name}
+            leading={<MerchantLogo domain={domain} size={32} />}
             label={name ?? 'No store'}
             detail={tripCount === 1 ? '1 trip' : `${tripCount} trips`}
             cents={spentCents}

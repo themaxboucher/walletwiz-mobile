@@ -43,6 +43,12 @@ npx eas-cli@latest env:set production --name EXPO_PUBLIC_API_URL --value https:/
 
 The app can't start without this address. It's stored with Expo and not in `eas.json` because this repository is public.
 
+For merchant logos, do the same with a free client ID from [Brandfetch](https://developers.brandfetch.com):
+
+```bash
+npx eas-cli@latest env:set production --name EXPO_PUBLIC_BRANDFETCH_CLIENT_ID --value <client ID> --visibility plaintext
+```
+
 ## 3. Send a build to TestFlight
 
 Commit your changes, then in `apps/mobile`:
@@ -83,6 +89,8 @@ You need Xcode, signed in with your Apple Account under **Xcode → Settings →
 3. After installing (below), go to **Settings → General → VPN & Device Management**, tap your Apple Account under Developer App, then **Trust**.
 
 ### Build and install
+
+Merchant logos need `EXPO_PUBLIC_BRANDFETCH_CLIENT_ID` in `apps/mobile/.env`, which the build reads.
 
 Run these from `apps/mobile`, with the phone connected and unlocked. Replace `<server URL>` with the server's production address, such as `https://your-project.vercel.app`.
 

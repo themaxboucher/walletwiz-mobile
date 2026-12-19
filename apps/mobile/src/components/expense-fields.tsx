@@ -15,21 +15,26 @@ import { Chip, ChipRow } from '@/components/chip';
 import { DateField } from '@/components/date-field';
 import { ErrorBox } from '@/components/feedback';
 import { FieldRow, RowDivider, RowIcon } from '@/components/list-row';
+import { MerchantLogo } from '@/components/merchant-logo';
+import { ClearButton, MerchantPicker, type PickedMerchant } from '@/components/merchant-picker';
 import { SplitFields, type useSplit } from '@/components/split-fields';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { today } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { isSameName } from '@/lib/merchants';
 import { useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
 
 type Category = RouterOutputs['category']['list'][number];
-type SavedStore = RouterOutputs['store']['list'][number];
 
 interface InitialFields {
   category?: RouterOutputs['transaction']['byId']['category'];
-  /** Used until you pick a category, unless the store suggests another one. */
+  /** Used until you pick a category, unless the merchant suggests another one. */
   suggestedCategoryId?: string | null;
-  storeName?: string | null;
+  merchantName?: string | null;
+  merchantDomain?: string | null;
   date?: string | null;
   note?: string | null;
 }
@@ -38,10 +43,14 @@ interface InitialFields {
 export function useExpenseFields(initial: InitialFields = {}) {
   const trpc = useTRPC();
   const categories = useQuery(trpc.category.list.queryOptions());
-  const stores = useQuery(trpc.store.list.queryOptions());
+  const merchants = useQuery(trpc.merchant.list.queryOptions());
 
   const [pickedCategoryId, setPickedCategoryId] = useState(initial.category?.id);
-  const [storeName, setStoreName] = useState(initial.storeName ?? '');
+  const [merchant, setMerchant] = useState<PickedMerchant | null>(
+    initial.merchantName
+      ? { name: initial.merchantName, domain: initial.merchantDomain ?? null }
+      : null,
+  );
   const [date, setDate] = useState(initial.date ?? today());
   const [note, setNote] = useState(initial.note ?? '');
   const [idsBeforeNew, setIdsBeforeNew] = useState<string[]>();
@@ -55,17 +64,17 @@ export function useExpenseFields(initial: InitialFields = {}) {
     setIdsBeforeNew(undefined);
   }
 
-  // Until you pick a category, a known store brings the one you last used there.
-  const knownStore = stores.data?.find((store) => isSameName(store.name, storeName));
-  const suggestedIds = [knownStore?.lastCategoryId, initial.suggestedCategoryId];
+  // Until you pick a category, a merchant you've used brings the one you last used there.
+  const known = merchants.data?.find(({ name }) => merchant && isSameName(name, merchant.name));
+  const suggestedIds = [known?.lastCategoryId, initial.suggestedCategoryId];
   const suggestedCategoryId = suggestedIds.find((id) => choices.some((choice) => choice.id === id));
 
   return {
     categoryId: pickedCategoryId ?? suggestedCategoryId ?? undefined,
-    storeName,
+    merchant,
     date,
     note,
-    setStoreName,
+    setMerchant,
     setDate,
     setNote,
     pickCategory: setPickedCategoryId,
@@ -76,8 +85,8 @@ export function useExpenseFields(initial: InitialFields = {}) {
     categories,
     canAddCategory: !!categories.data,
     categoryChoices: choices,
-    storeChoices: matchingStores(stores.data ?? [], storeName),
-    knownStore,
+    /** The ones you've used, most recent first. */
+    merchants: merchants.data ?? [],
   };
 }
 
@@ -88,7 +97,7 @@ export function ExpenseFields({
   fields: ReturnType<typeof useExpenseFields>;
   split: ReturnType<typeof useSplit>;
 }) {
-  const { categories, knownStore } = fields;
+  const { categories, merchant, merchants } = fields;
   return (
     <>
       {categories.error ? <ErrorBox message={errorMessage(categories.error)} /> : null}
@@ -115,18 +124,19 @@ export function ExpenseFields({
         ) : null}
       </ChipRow>
 
-      {fields.storeChoices.length > 0 ? (
+      {merchants.length > 0 ? (
         <ChipRow>
-          {fields.storeChoices.map((store) => {
-            const selected = store === knownStore;
+          {merchants.slice(0, 10).map(({ id, name, domain }) => {
+            const selected = !!merchant && isSameName(name, merchant.name);
             return (
               <Chip
-                key={store.id}
-                label={store.name}
+                key={id}
+                label={name}
                 selected={selected}
+                leading={domain ? <MerchantLogo domain={domain} size={24} /> : undefined}
                 onPress={() => {
                   Keyboard.dismiss();
-                  fields.setStoreName(selected ? '' : store.name);
+                  fields.setMerchant(selected ? null : { name, domain });
                 }}
               />
             );
@@ -136,15 +146,7 @@ export function ExpenseFields({
 
       <View className="rounded-2xl bg-card">
         {split.isLinked ? <SplitFields split={split} /> : null}
-        <FieldRow icon={<RowIcon icon={StoreFilled} />}>
-          <RowInput
-            value={fields.storeName}
-            onChangeText={fields.setStoreName}
-            placeholder="Store (optional)"
-            autoCapitalize="words"
-            maxLength={60}
-          />
-        </FieldRow>
+        <MerchantField fields={fields} />
         <RowDivider />
         <FieldRow icon={<RowIcon icon={Calendar2Filled} />}>
           <Text className="flex-1">Date</Text>
@@ -163,6 +165,50 @@ export function ExpenseFields({
           />
         </FieldRow>
       </View>
+    </>
+  );
+}
+
+function MerchantField({ fields }: { fields: ReturnType<typeof useExpenseFields> }) {
+  const { merchant, merchants, setMerchant } = fields;
+  const [picking, setPicking] = useState(false);
+  return (
+    <>
+      <View className="h-12 flex-row items-center gap-3 pr-4">
+        <Pressable
+          role="button"
+          accessibilityLabel={merchant ? `Merchant, ${merchant.name}` : undefined}
+          className="h-full flex-1 flex-row items-center gap-3 pl-4 active:opacity-60"
+          onPress={() => {
+            // Otherwise iOS brings the keyboard back when the sheet closes.
+            Keyboard.dismiss();
+            setPicking(true);
+          }}
+        >
+          <MerchantLogo
+            domain={merchant?.domain}
+            size={28}
+            fallback={<RowIcon icon={StoreFilled} />}
+          />
+          <Text numberOfLines={1} className={cn('flex-1', !merchant && 'text-muted-foreground')}>
+            {merchant?.name ?? 'Merchant (optional)'}
+          </Text>
+        </Pressable>
+        {merchant ? (
+          <ClearButton label="Remove merchant" onPress={() => setMerchant(null)} />
+        ) : null}
+      </View>
+      <MerchantPicker
+        visible={picking}
+        title="Merchant"
+        initialSearch={merchant?.name ?? ''}
+        yours={merchants}
+        onPick={({ name, domain }) => {
+          setMerchant({ name, domain });
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
     </>
   );
 }
@@ -197,19 +243,4 @@ function categoryChoices(categories: Category[], current: InitialFields['categor
     (a, b) => b.lastUsedAt.getTime() - a.lastUsedAt.getTime(),
   );
   return current ? [current, ...byRecentUse.filter(({ id }) => id !== current.id)] : byRecentUse;
-}
-
-/** Recent stores; while you type, only the ones that match. */
-function matchingStores(stores: SavedStore[], typed: string) {
-  const search = typed.trim().toLowerCase();
-  const isPicked = stores.some((store) => isSameName(store.name, typed));
-  const matches =
-    search && !isPicked
-      ? stores.filter((store) => store.name.toLowerCase().includes(search))
-      : stores;
-  return matches.slice(0, 10);
-}
-
-function isSameName(a: string, b: string) {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
 }

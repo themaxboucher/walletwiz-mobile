@@ -133,7 +133,7 @@ export default function ScanScreen() {
             </View>
             <Text className="text-xl font-bold">Snap your receipt</Text>
             <Text className="text-center leading-6 text-muted-foreground">
-              Lay it flat in good light and fill the frame. We’ll read the store, the total and
+              Lay it flat in good light and fill the frame. We’ll read the merchant, the total and
               every item.
             </Text>
           </View>

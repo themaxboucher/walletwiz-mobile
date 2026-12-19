@@ -153,7 +153,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         className="h-full flex-1 font-sans text-base leading-5 text-foreground selection:text-primary placeholder:text-muted-foreground"
         value={value}
         onChangeText={onChange}
-        placeholder="Search store, category or note"
+        placeholder="Search merchant, category or note"
         accessibilityLabel="Search transactions"
         autoCorrect={false}
         returnKeyType="search"
@@ -163,8 +163,8 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
   );
 }
 
-function matchesSearch({ storeName, category, note }: Transaction, search: string) {
-  const text = [storeName, category.name, note].join(' ').toLowerCase();
+function matchesSearch({ merchantName, category, note }: Transaction, search: string) {
+  const text = [merchantName, category.name, note].join(' ').toLowerCase();
   return text.includes(search.trim().toLowerCase());
 }
 

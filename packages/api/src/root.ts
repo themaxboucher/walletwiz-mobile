@@ -2,8 +2,8 @@ import { budgetRouter } from './routers/budget';
 import { categoryRouter } from './routers/category';
 import { groceryRouter } from './routers/grocery';
 import { householdRouter } from './routers/household';
+import { merchantRouter, storeRouter } from './routers/merchant';
 import { receiptRouter } from './routers/receipt';
-import { storeRouter } from './routers/store';
 import { summaryRouter } from './routers/summary';
 import { transactionRouter } from './routers/transaction';
 import { userRouter } from './routers/user';
@@ -15,6 +15,7 @@ export const appRouter = createTRPCRouter({
   authProviders: publicProcedure.query(({ ctx }) => ctx.authProviders),
   user: userRouter,
   category: categoryRouter,
+  merchant: merchantRouter,
   store: storeRouter,
   transaction: transactionRouter,
   receipt: receiptRouter,

@@ -47,12 +47,13 @@ export function ReceiptForm({
   const fields = useExpenseFields({
     category: receipt.expense?.category,
     suggestedCategoryId: receipt.suggestedCategoryId,
-    storeName: receipt.storeName,
+    merchantName: receipt.merchantName,
+    merchantDomain: receipt.merchantDomain,
     date: receipt.date,
     note: receipt.expense?.note,
   });
 
-  const { categoryId, date, storeName, note } = fields;
+  const { categoryId, date, merchant, note } = fields;
   const split = useSplit({ expense: receipt.expense, categoryId, totalCents: amountCents });
   const hasUnnamedItem = items.some(({ name }) => !name.trim());
   const problem = hasUnnamedItem ? 'Name every item' : findProblem(amountCents, categoryId, split);
@@ -66,7 +67,8 @@ export function ReceiptForm({
         amountCents,
         categoryId,
         date,
-        storeName,
+        merchantName: merchant?.name ?? '',
+        merchantDomain: merchant?.domain,
         note,
         split: split.input,
         items: items.map(({ key: _key, ...item }) => item),

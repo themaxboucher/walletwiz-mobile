@@ -7,6 +7,7 @@ import {
   GroupFilled,
   NotificationFilled,
   PaletteFilled,
+  StoreFilled,
 } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
@@ -78,6 +79,12 @@ export default function SettingsScreen() {
             leading={<RowIcon icon={Classify2Filled} />}
             label="Categories"
             onPress={() => router.push('/categories')}
+          />
+          <RowDivider />
+          <ListRow
+            leading={<RowIcon icon={StoreFilled} />}
+            label="Merchants"
+            onPress={() => router.push('/merchants')}
           />
           <RowDivider />
           <ListRow

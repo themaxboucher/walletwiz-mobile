@@ -115,11 +115,24 @@ function groupBySubCategory(items: Item[]) {
   return [...spent].map(([name, spentCents]) => ({ name, spentCents })).sort(bySpending);
 }
 
-function groupByStore(trips: { storeName: string | null; amountCents: number }[]) {
-  const stores = new Map<string | null, { spentCents: number; tripCount: number }>();
-  for (const { storeName, amountCents } of trips) {
-    const { spentCents, tripCount } = stores.get(storeName) ?? { spentCents: 0, tripCount: 0 };
-    stores.set(storeName, { spentCents: spentCents + amountCents, tripCount: tripCount + 1 });
+interface Store {
+  domain: string | null;
+  spentCents: number;
+  tripCount: number;
+}
+
+/** A grocery trip's merchant is a store. */
+function groupByStore(
+  trips: { merchantName: string | null; merchantDomain: string | null; amountCents: number }[],
+) {
+  const stores = new Map<string | null, Store>();
+  for (const { merchantName, merchantDomain, amountCents } of trips) {
+    const store = stores.get(merchantName) ?? { domain: null, spentCents: 0, tripCount: 0 };
+    stores.set(merchantName, {
+      domain: store.domain ?? merchantDomain,
+      spentCents: store.spentCents + amountCents,
+      tripCount: store.tripCount + 1,
+    });
   }
   return [...stores].map(([name, totals]) => ({ name, ...totals })).sort(bySpending);
 }

@@ -27,13 +27,21 @@ export function ExpenseForm({
   const [amountCents, setAmountCents] = useState(expense?.totalCents ?? 0);
   const fields = useExpenseFields(expense);
 
-  const { categoryId, date, storeName, note } = fields;
+  const { categoryId, date, merchant, note } = fields;
   const split = useSplit({ expense, categoryId, totalCents: amountCents });
   const problem = findProblem(amountCents, categoryId, split);
 
   function save() {
     if (categoryId) {
-      onSave({ amountCents, categoryId, date, storeName, note, split: split.input });
+      onSave({
+        amountCents,
+        categoryId,
+        date,
+        merchantName: merchant?.name ?? '',
+        merchantDomain: merchant?.domain,
+        note,
+        split: split.input,
+      });
     }
   }
 

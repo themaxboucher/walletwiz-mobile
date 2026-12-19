@@ -71,6 +71,13 @@
       "when": 1797624658701,
       "tag": "0009_drop_category_pairs",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797695125230,
+      "tag": "0010_merchants",
+      "breakpoints": true
     }
   ]
 }

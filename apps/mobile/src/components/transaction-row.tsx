@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { CategoryBadge } from '@/components/category-badge';
+import { MerchantLogo } from '@/components/merchant-logo';
 import { Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
@@ -21,9 +22,20 @@ export function TransactionRow({
   detail?: string;
 }) {
   const currency = useCurrency();
-  const { id, receiptId, category, storeName, note, amountCents, totalCents, partnerName } =
-    transaction;
+  const {
+    id,
+    receiptId,
+    category,
+    merchantName,
+    merchantDomain,
+    note,
+    amountCents,
+    totalCents,
+    partnerName,
+  } = transaction;
   const details = [detail, note].filter(Boolean).join(' · ');
+  // Without a merchant, the category is the title, so VoiceOver already reads it.
+  const badgeLabel = merchantName ? category.name : undefined;
 
   return (
     <Pressable
@@ -37,15 +49,15 @@ export function TransactionRow({
         )
       }
     >
-      <CategoryBadge
-        category={category}
-        // Without a store, the category is the title, so VoiceOver already reads it.
-        accessibilityLabel={storeName ? category.name : undefined}
+      <MerchantLogo
+        domain={merchantDomain}
+        fallback={<CategoryBadge category={category} accessibilityLabel={badgeLabel} />}
+        badge={<CategoryBadge category={category} size={18} accessibilityLabel={badgeLabel} />}
       />
       <View className="flex-1">
         <View className="flex-row items-center gap-1.5">
           <Text numberOfLines={1} className="shrink font-medium">
-            {storeName ?? category.name}
+            {merchantName ?? category.name}
           </Text>
           {receiptId ? (
             <Icon

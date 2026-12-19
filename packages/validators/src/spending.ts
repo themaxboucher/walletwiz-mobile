@@ -25,12 +25,34 @@ export function evenShareCents(totalCents: number, paidByYou: boolean) {
   return paidByYou ? Math.ceil(totalCents / 2) : Math.floor(totalCents / 2);
 }
 
+const merchantName = z.string().trim().max(60, 'Keep the name under 60 characters');
+
+/** A website such as 'costco.com', without 'https://' or a path. */
+export const domainSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(253)
+  .regex(/^[^\s/?#@:]+\.[^\s/?#@:.]+$/, 'Use a website such as costco.com');
+
+export const merchantInputSchema = z.object({
+  name: merchantName.min(1, 'Enter a name'),
+  /** Null removes the logo. */
+  domain: domainSchema.nullable(),
+});
+export type MerchantInput = z.infer<typeof merchantInputSchema>;
+
 export const transactionInputSchema = z.object({
   amountCents: amountCentsSchema,
   categoryId: z.uuid('Pick a category'),
   /** Calendar date, 'YYYY-MM-DD'. */
   date: z.iso.date(),
-  storeName: z.string().trim().max(60, 'Keep the store name under 60 characters'),
+  /** Empty for none. Optional only because older app builds send storeName instead. */
+  merchantName: merchantName.optional(),
+  /** Without one, a merchant you've used before keeps the one it has. */
+  merchantDomain: domainSchema.nullish(),
+  /** App builds from before stores became merchants. Remove once the phones have a newer build. */
+  storeName: merchantName.optional(),
   note: z.string().trim().max(200, 'Keep the note under 200 characters'),
   /** Null makes the expense private. */
   split: splitSchema.nullable(),

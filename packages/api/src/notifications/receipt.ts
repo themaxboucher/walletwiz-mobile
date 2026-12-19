@@ -7,7 +7,11 @@ import { getPushTokens, sendPush } from './push';
 /** Tells you that a receipt you scanned has been read, or couldn't be. */
 export async function notifyAboutReceipt(db: Database, id: string) {
   const [found] = await db
-    .select({ userId: receipt.userId, status: receipt.status, storeName: receipt.storeName })
+    .select({
+      userId: receipt.userId,
+      status: receipt.status,
+      merchantName: receipt.merchantName,
+    })
     .from(receipt)
     .where(eq(receipt.id, id));
   // You may have discarded it or filled it in yourself in the meantime.
@@ -23,8 +27,8 @@ export async function notifyAboutReceipt(db: Database, id: string) {
         }
       : {
           title: 'Your receipt is ready',
-          body: found.storeName
-            ? `Check the one from ${found.storeName} and save it.`
+          body: found.merchantName
+            ? `Check the one from ${found.merchantName} and save it.`
             : 'Check it and save it.',
         };
   await sendPush(db, await getPushTokens(db, found.userId), {

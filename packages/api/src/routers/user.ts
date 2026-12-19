@@ -1,6 +1,7 @@
 import { eq } from '@walletwiz/db';
 import { pushToken, user } from '@walletwiz/db/schema';
 import { TRPCError } from '@trpc/server';
+import { setNameSchema } from '@walletwiz/validators';
 import { z } from 'zod';
 
 import { createTRPCRouter, protectedProcedure } from '../trpc';
@@ -24,6 +25,11 @@ export const userRouter = createTRPCRouter({
       throw new TRPCError({ code: 'NOT_FOUND' });
     }
     return me;
+  }),
+
+  /** Your partner sees the new name too. */
+  setName: protectedProcedure.input(setNameSchema).mutation(async ({ ctx, input: { name } }) => {
+    await ctx.db.update(user).set({ name }).where(eq(user.id, ctx.session.user.id));
   }),
 
   /** Sends your notifications to this phone until it signs out. */

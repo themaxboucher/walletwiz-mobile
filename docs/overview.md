@@ -11,6 +11,7 @@ See also [release.md](release.md) (server setup, TestFlight, releases) and [phon
 ### Accounts
 
 - You sign in with email and password. Google and Apple buttons appear once the server has their credentials.
+- You can change your name by tapping it in Settings. Your partner sees the new one everywhere, also on past expenses.
 - The server sends no email, so there's no address verification and no password reset.
 - Everyone starts with the same default categories and uses CAD. Each user has a currency, but the app can't change it.
 

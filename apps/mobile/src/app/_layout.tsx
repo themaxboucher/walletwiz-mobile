@@ -84,6 +84,7 @@ export default function RootLayout() {
                 <Stack.Screen name="budget-edit" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="category-edit" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="merchant-edit" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="name-edit" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="join" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="settle-up" options={{ presentation: 'modal' }} />
               </Stack.Protected>

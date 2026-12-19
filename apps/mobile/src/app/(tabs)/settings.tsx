@@ -7,6 +7,7 @@ import {
   GroupFilled,
   NotificationFilled,
   PaletteFilled,
+  RightFilled,
   StoreFilled,
 } from '@mingcute/react-native/core-filled';
 import { useQuery } from '@tanstack/react-query';
@@ -16,15 +17,17 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ColorSwatches } from '@/components/color-swatches';
+import { InitialsBadge } from '@/components/initials-badge';
 import { ListRow, RowDivider, RowIcon } from '@/components/list-row';
 import { Screen, ScreenTitle, SectionTitle } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { changeAppearance, useAppearance, type ThemeMode } from '@/lib/appearance';
 import { authClient } from '@/lib/auth-client';
-import { firstName, initials } from '@/lib/format';
+import { firstName } from '@/lib/format';
 import { canNotify, useNotificationSetting } from '@/lib/notifications';
 import { themeColors } from '@/lib/theme';
 import { queryClient, useTRPC } from '@/lib/trpc';
@@ -54,17 +57,19 @@ export default function SettingsScreen() {
     <Screen>
       <ScreenTitle title="Settings" />
 
-      <View className="flex-row items-center gap-4 rounded-2xl bg-card p-4">
-        <View className="size-12 items-center justify-center rounded-full bg-accent">
-          <Text className="text-lg font-semibold text-accent-foreground">
-            {me.data ? initials(me.data.name) : ''}
-          </Text>
-        </View>
+      <Pressable
+        role="button"
+        accessibilityHint="Edits your name"
+        className="flex-row items-center gap-4 rounded-2xl bg-card p-4 active:opacity-60"
+        onPress={() => router.push('/name-edit')}
+      >
+        <InitialsBadge name={me.data?.name ?? ''} />
         <View className="flex-1 gap-0.5">
           <Text className="text-lg font-semibold">{me.data?.name ?? ' '}</Text>
           <Text className="text-sm text-muted-foreground">{me.data?.email ?? ' '}</Text>
         </View>
-      </View>
+        <Icon as={RightFilled} size={18} className="text-muted-foreground" />
+      </Pressable>
 
       <View className="gap-3">
         <SectionTitle>Spending</SectionTitle>

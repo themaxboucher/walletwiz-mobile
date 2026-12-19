@@ -6,6 +6,7 @@ import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 
 import { BalanceCard } from '@/components/balance-card';
+import { BigAmount } from '@/components/big-amount';
 import { budgetStatus, CategoryBudgetRow } from '@/components/budget-meter';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
@@ -60,7 +61,6 @@ export default function HomeScreen() {
 }
 
 function SpendingCard({ month, summary }: { month: string; summary: Summary }) {
-  const currency = useCurrency();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const { spentCents, budgetCents } = summary;
@@ -75,9 +75,7 @@ function SpendingCard({ month, summary }: { month: string; summary: Summary }) {
             ? `Spent by ${shortDate(dateInMonth(month, selectedDay))}`
             : `Spent in ${monthName(month)}`}
         </Text>
-        <Text numberOfLines={1} adjustsFontSizeToFit className="text-5xl font-bold tracking-tight">
-          {formatMoney(selectedDay ? (totals[selectedDay - 1] ?? 0) : spentCents, currency)}
-        </Text>
+        <BigAmount cents={selectedDay ? (totals[selectedDay - 1] ?? 0) : spentCents} />
         {budgetCents !== null ? (
           <BudgetLine
             spentCents={spentCents}

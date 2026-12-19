@@ -4,16 +4,14 @@ import { MAX_AMOUNT_CENTS } from '@walletwiz/validators';
 
 import { formatMoney } from './format';
 
-/**
- * The entry left in a text field that shows `formatEntry` and was then edited:
- * "$1,2345" → "12345". Keeps the previous one if the edit isn't an amount.
- */
+/** The entry after its text was edited. Stays the previous one if that isn't an amount. */
 export function editEntry(text: string, previous: string): string {
   // Some keyboards have a decimal comma instead of a point.
   const entry = text
     .replace(/,$/, '.')
     .replace(/[^\d.-]/g, '')
-    .replace(/^-$/, '');
+    .replace(/^-$/, '')
+    .replace(/^(-?)0+(?=\d)/, '$1');
   const isAmount = /^-?\d*(\.\d{0,2})?$/.test(entry);
   return isAmount && Math.abs(entryToCents(entry)) <= MAX_AMOUNT_CENTS ? entry : previous;
 }

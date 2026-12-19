@@ -17,6 +17,7 @@ See also [release.md](release.md) (server setup, TestFlight, releases) and [phon
 ### Expenses
 
 - The ＋ tab opens a sheet that starts with the amount, then category and store chips, sharing, date and note. Recently used categories come first, and a store you've used before brings the category you last used there.
+- Amounts are typed on the iPhone's number pad and have no cursor or selection: digits slide in at the end. Tapping an amount that's already there dims it. A digit then starts over, and delete takes off the last digit. A key that can't be used, such as a third decimal, gives a small shake.
 - The app only tracks expenses: no income and no account balances.
 - The Transactions tab shows one month, grouped by day. You can search by store, category and note, and filter by category or to shared expenses only.
 - Deleting an expense hides it everywhere (`deleted_at`). The app can't bring it back.
@@ -169,6 +170,8 @@ The model is called through OpenRouter, only with providers that don't keep the 
 - Register a new screen inside the signed-in `Stack.Protected` in `apps/mobile/src/app/_layout.tsx`. Otherwise it opens without signing in. Tabs and pushed pages use `Screen`, and sheets use `ModalScreen`.
 - The month and filters are route params, and tabs remember theirs. Pass all of them when opening Transactions from another screen, with `''` to clear one.
 - Import `Pressable` from `components/ui/pressable.tsx`, not from React Native: it and `Button` come with their haptic. Give them `silent` when the press leads straight to another one, such as a save or a question. Play others through `lib/haptics.ts`, and ask before removing something with `confirmRemoval`. A failed mutation already plays the error haptic (`lib/trpc.tsx`).
+- Use `AmountInput` or `MoneyInput` (`components/money-input.tsx`) to enter an amount. An invisible text field takes the keys, and `AnimatedAmount` draws the amount.
+- Show the main amount of a card or screen with `BigAmount`, which has the same small raised currency symbol as `AmountInput`. Smaller amounts are plain text.
 - Use color classes such as `bg-card` and `text-muted-foreground`, which handle light, dark and the primary color. Where a plain color string is needed, take it from `useThemeColors`. A text field also needs `selection:text-primary`, or its cursor and selected text stay iOS blue. A new or changed color goes in both `global.css` and `lib/theme.ts`.
 - `assets/app-icons` has `icon.png` redrawn in the light and dark shade of each primary color. The light ones have a soft gradient behind the logo. The dark ones are transparent, because iOS adds a dark gradient itself, and `tinted.png` is shared by all. Adding or changing a primary color means new icons there, listed in `app.config.ts`.
 - Icons are MingCute, filled style, from `@mingcute/react-native/core-filled`. Category icons are stored under Lucide names and mapped in `apps/mobile/src/lib/categories.ts`.

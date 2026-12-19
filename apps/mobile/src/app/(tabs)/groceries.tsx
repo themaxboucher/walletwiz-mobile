@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Fragment, type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
+import { BigAmount } from '@/components/big-amount';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingOrError } from '@/components/feedback';
 import { RowDivider, RowIcon, ShowMoreRow } from '@/components/list-row';
@@ -79,9 +80,7 @@ function TotalCard({ month, groceries }: { month: string; groceries: Groceries }
   return (
     <View className="gap-1 rounded-3xl bg-card p-5 shadow-sm shadow-black/5">
       <Text className="font-medium text-muted-foreground">{`Spent in ${monthName(month)}`}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit className="text-5xl font-bold tracking-tight">
-        {formatMoney(spentCents, currency)}
-      </Text>
+      <BigAmount cents={spentCents} />
       <Text className="font-medium">
         {tripCount === 1 ? '1 trip' : `${tripCount} trips, ${average} on average`}
       </Text>

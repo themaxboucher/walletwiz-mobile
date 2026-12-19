@@ -175,7 +175,8 @@ function SplitRows({ split }: { split: ReturnType<typeof useSplit> }) {
                 <MoneyInput
                   cents={yourCents}
                   label="Your share"
-                  className="h-full min-w-24 text-right text-base font-semibold leading-5 text-foreground placeholder:text-muted-foreground"
+                  className="h-full min-w-24 items-end justify-center"
+                  textClassName="font-semibold"
                   onChange={(cents) => split.setCustomCents(Math.max(cents, 0))}
                 />
               </FieldRow>

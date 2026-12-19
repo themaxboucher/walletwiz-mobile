@@ -7,6 +7,7 @@ import {
 import type { RouterOutputs } from '@walletwiz/api';
 import { ScrollView, View } from 'react-native';
 
+import { BigAmount } from '@/components/big-amount';
 import { CategoryBadge } from '@/components/category-badge';
 import { ListRow, RowDivider, RowIcon } from '@/components/list-row';
 import { SectionTitle } from '@/components/screen';
@@ -28,9 +29,7 @@ export function PastExpense({
   return (
     <ScrollView contentContainerClassName="gap-5 px-5 pb-6 pt-6">
       <View className="items-center gap-1">
-        <Text numberOfLines={1} adjustsFontSizeToFit className="text-6xl font-bold tracking-tight">
-          {formatMoney(expense.amountCents, currency)}
-        </Text>
+        <BigAmount cents={expense.amountCents} size="6xl" align="center" />
         <Text className="text-muted-foreground">
           {`Your share of ${formatMoney(expense.totalCents, currency)}`}
         </Text>

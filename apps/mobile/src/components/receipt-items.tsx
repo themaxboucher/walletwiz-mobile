@@ -159,7 +159,7 @@ function ItemEditor({
         <MoneyInput
           cents={item.totalCents}
           label="Price"
-          className={AMOUNT_FIELD}
+          className="h-11 items-start justify-center rounded-xl border border-input bg-background px-3 dark:bg-input/30"
           onChange={(totalCents) => onChange({ totalCents })}
         />
       </LabeledField>
@@ -179,9 +179,6 @@ function ItemEditor({
     </View>
   );
 }
-
-const AMOUNT_FIELD =
-  'h-11 rounded-xl border border-input bg-background px-3 text-base leading-5 text-foreground placeholder:text-muted-foreground';
 
 function LabeledField({ label, children }: { label: string; children: ReactNode }) {
   return (
